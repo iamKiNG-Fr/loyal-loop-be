@@ -208,15 +208,22 @@ export class FoundingCircleService {
 
   async readOnboardingDraft(rawGrant?: string) {
     const invitation = await this.draftInvitation(rawGrant);
+    const prefill = invitation.applicationId ? {
+      businessName: invitation.businessName,
+      contact: invitation.phone,
+      email: invitation.email ?? "",
+      ownerName: invitation.recipientName,
+    } : undefined;
+    const emptyDraft = { draft: null, ...(prefill && { prefill }) };
     if (invitation.draftCiphertext && (!invitation.draftExpiresAt || invitation.draftExpiresAt.getTime() <= Date.now())) {
       const cleared = await this.prisma.onboardingInvitation.updateMany({
         where: { id: invitation.id, draftRevision: invitation.draftRevision },
         data: { draftCiphertext: null, draftExpiresAt: null, draftRevision: { increment: 1 } },
       });
       if (cleared.count !== 1) throw new ConflictException("Your saved draft changed. Reload it to continue.");
-      return { draft: null, revision: invitation.draftRevision + 1 };
+      return { ...emptyDraft, revision: invitation.draftRevision + 1 };
     }
-    if (!invitation.draftCiphertext) return { draft: null, revision: invitation.draftRevision };
+    if (!invitation.draftCiphertext) return { ...emptyDraft, revision: invitation.draftRevision };
     const saved = JSON.parse(this.decrypt(invitation.draftCiphertext, `onboarding-draft:${invitation.id}`));
     return {
       revision: invitation.draftRevision,

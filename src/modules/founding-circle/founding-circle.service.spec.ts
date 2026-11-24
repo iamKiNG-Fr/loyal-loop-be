@@ -168,6 +168,30 @@ async function draftFixture() {
 }
 
 describe("online onboarding drafts", () => {
+  it("prefills only the application details attached to an accepted invitation", async () => {
+    const { service, invitation, grant } = await draftFixture();
+    Object.assign(invitation, {
+      applicationId: "application-1", recipientName: "Fixture Owner",
+      businessName: "Fixture Shop", email: "fixture@example.com", phone: "+233201234567",
+    });
+    await expect(service.readOnboardingDraft()).rejects.toThrow("Open your invitation");
+    await expect(service.readOnboardingDraft(grant)).resolves.toEqual({
+      draft: null, revision: 0,
+      prefill: {
+        ownerName: "Fixture Owner", businessName: "Fixture Shop",
+        email: "fixture@example.com", contact: "+233201234567",
+      },
+    });
+
+    await service.saveOnboardingDraft(grant, { revision: 0, currentStep: 0, form: { ownerName: "Edited name" } });
+    const resumed = await service.readOnboardingDraft(grant);
+    expect(resumed.draft?.form.ownerName).toBe("Edited name");
+    expect(resumed).not.toHaveProperty("prefill");
+
+    invitation.status = "REVOKED";
+    await expect(service.readOnboardingDraft(grant)).rejects.toThrow("no longer available");
+  });
+
   it("resumes safe fields with a fresh grant and never persists verification or passwords", async () => {
     const { service, invitation, grant } = await draftFixture();
     const saved = await service.saveOnboardingDraft(grant, { revision: 0, currentStep: 1, form: {
