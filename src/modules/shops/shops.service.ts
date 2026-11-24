@@ -1,4 +1,5 @@
 import { quoteRental, rentalUnit, rentalAvailability, rentalPeriod } from "../../common/rental";
+import { isProductSoldOut } from "../../common/product-supply";
 import { validateGiftRecipient } from "../../common/gift-recipient";
 import {
   BadRequestException,
@@ -1039,26 +1040,20 @@ export class ShopsService {
     productId: string,
   ) {
     const product = await this.publicProduct(businessSlug, productId);
-    const item = await this.prisma.wishlistItem.upsert({
-      where: {
-        customerAccountId_productId: { customerAccountId, productId },
-      },
-      create: {
-        customerAccountId,
-        businessId: product.businessId,
-        productId,
-      },
-      update: {},
+    const data = { customerAccountId, businessId: product.businessId, productId };
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.wishlistItem.createMany({ data, skipDuplicates: true });
+      if (count) {
+        await tx.commerceEvent.create({ data: {
+          ...data,
+          type: "PRODUCT_WISHLISTED",
+          metadata: { restockInterest: isProductSoldOut(product) },
+        } });
+      }
+      return tx.wishlistItem.findUniqueOrThrow({
+        where: { customerAccountId_productId: { customerAccountId, productId } },
+      });
     });
-    await this.prisma.commerceEvent.create({
-      data: {
-        businessId: product.businessId,
-        customerAccountId,
-        productId,
-        type: "PRODUCT_WISHLISTED",
-      },
-    });
-    return item;
   }
 
   async removeWishlist(
@@ -1124,6 +1119,7 @@ export class ShopsService {
         status: "ACTIVE",
         visibility: "PUBLIC",
       },
+      include: { variants: { select: { active: true, stockCount: true } } },
     });
     if (!product) throw new NotFoundException("Product not found");
     return product;

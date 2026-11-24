@@ -1,9 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import { productSupply } from "../../common/product-supply";
+import { isProductSoldOut, productSupply } from "../../common/product-supply";
 import { ProductsService } from "./products.service";
 
 const auth = { businessId: "chef-shop", userId: "owner" } as never;
 const base = { id: "meal", name: "Lunch bowl", category: "Chef", description: "Freshly prepared lunch", price: "4000", attributes: {}, status: "DRAFT", visibility: "PRIVATE", contentRating: "GENERAL", stockCount: 3, variants: [{ active: true, name: "Default", stockCount: 3 }], images: [], media: [] };
+
+it("treats only available-for-sale listings with exhausted inventory as sold out", () => {
+  const soldOut = { attributes: {}, launchAt: null, stockCount: 0, variants: [] };
+  expect(isProductSoldOut(soldOut)).toBe(true);
+  expect(isProductSoldOut({ ...soldOut, stockCount: null })).toBe(false);
+  expect(isProductSoldOut({ ...soldOut, stockCount: 4, variants: [{ active: true, stockCount: 0 }] })).toBe(true);
+  expect(isProductSoldOut({ ...soldOut, variants: [{ active: true, stockCount: 2 }] })).toBe(false);
+  expect(isProductSoldOut({ ...soldOut, variants: [{ active: false, stockCount: 2 }] })).toBe(true);
+  expect(isProductSoldOut({ ...soldOut, attributes: { madeToOrder: true } })).toBe(false);
+  expect(isProductSoldOut({ ...soldOut, attributes: { rentalUnit: "DAY" } })).toBe(false);
+  expect(isProductSoldOut({ ...soldOut, launchAt: new Date(Date.now() + 86_400_000) })).toBe(false);
+});
 
 function fixture(existing = base) {
   const product = {

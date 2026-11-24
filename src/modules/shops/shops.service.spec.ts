@@ -100,6 +100,31 @@ describe("product launch request guards", () => {
   });
 });
 
+describe("ShopsService.addWishlist", () => {
+  it("records sold-out interest with the new like and ignores a repeated write", async () => {
+    const wishlist = { id: "like-1", customerAccountId: "shopper-1", businessId: "shop-1", productId: "product-1" };
+    const tx = {
+      wishlistItem: {
+        createMany: vi.fn().mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 }),
+        findUniqueOrThrow: vi.fn().mockResolvedValue(wishlist),
+      },
+      commerceEvent: { create: vi.fn().mockResolvedValue({ id: "event-1" }) },
+    };
+    const prisma = {
+      $transaction: (callback: (client: typeof tx) => unknown) => callback(tx),
+      product: { findFirst: vi.fn().mockResolvedValue({ businessId: "shop-1", attributes: {}, launchAt: null, stockCount: 0, variants: [] }) },
+    };
+    const businesses = { reconcileScheduledLaunchBySlug: vi.fn().mockResolvedValue(false) };
+    const service = new ShopsService(prisma as never, {} as never, {} as never, {} as never, {} as never, businesses as never, {} as never, {} as never);
+    await expect(service.addWishlist("shopper-1", "shop-one", "product-1")).resolves.toEqual(wishlist);
+    await expect(service.addWishlist("shopper-1", "shop-one", "product-1")).resolves.toEqual(wishlist);
+    expect(tx.commerceEvent.create).toHaveBeenCalledExactlyOnceWith({ data: {
+      customerAccountId: "shopper-1", businessId: "shop-1", productId: "product-1",
+      type: "PRODUCT_WISHLISTED", metadata: { restockInterest: true },
+    } });
+  });
+});
+
 describe("ShopsService.getPublicShop", () => {
   it("loads the catalogue and trust summary concurrently", async () => {
     let resolveBusiness: ((value: object) => void) | undefined;

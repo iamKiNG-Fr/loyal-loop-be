@@ -87,11 +87,11 @@ export class ProductsService {
         businessId: auth.businessId,
         createdAt: { gte: since },
         OR: [
-          { productId: id, type: { in: ["PRODUCT_IMPRESSION", "PRODUCT_VIEWED", "PRODUCT_SAVED", "PRODUCT_SHARED", "PURCHASE_COMPLETED"] } },
+          { productId: id, type: { in: ["PRODUCT_IMPRESSION", "PRODUCT_VIEWED", "PRODUCT_SAVED", "PRODUCT_WISHLISTED", "RESTOCK_INTERESTED", "PRODUCT_SHARED", "PURCHASE_COMPLETED"] } },
           { type: "SHOP_VIEWED" },
         ],
       },
-      select: { createdAt: true, id: true, metadata: true, productId: true, sessionKey: true, type: true },
+      select: { createdAt: true, customerAccountId: true, id: true, metadata: true, productId: true, sessionKey: true, type: true, visitorHash: true },
       orderBy: { createdAt: "asc" },
     });
 
@@ -105,6 +105,8 @@ export class ProductsService {
     const sourceCounts = new Map<string, number>();
     const searchSessions = new Set<string>();
     const searchTermSessions = new Map<string, Set<string>>();
+    const likes = new Set<string>();
+    const restockInterest = new Set<string>();
     let saves = 0;
     let purchases = 0;
     let searchOpens = 0;
@@ -132,6 +134,12 @@ export class ProductsService {
       }
       if (event.productId === id && event.type === "PRODUCT_SHARED") day.shares += 1;
       if (event.productId === id && event.type === "PRODUCT_SAVED") saves += 1;
+      if (event.productId === id && ["PRODUCT_SAVED", "PRODUCT_WISHLISTED", "RESTOCK_INTERESTED"].includes(event.type)) {
+        const actor = event.customerAccountId ? `customer:${event.customerAccountId}` : event.visitorHash ? `visitor:${event.visitorHash}` : event.id;
+        if (event.type !== "RESTOCK_INTERESTED") likes.add(actor);
+        const metadata = event.metadata as { restockInterest?: boolean } | null;
+        if (event.type === "RESTOCK_INTERESTED" || metadata?.restockInterest === true) restockInterest.add(actor);
+      }
       if (event.productId === id && event.type === "PURCHASE_COMPLETED") purchases += 1;
       if (event.productId === id && event.type === "PRODUCT_VIEWED" && commerceEventContext(event.metadata).surface === "explore_search") searchOpens += 1;
       if (event.productId === id && ["PRODUCT_VIEWED", "PRODUCT_SHARED"].includes(event.type)) {
@@ -148,10 +156,12 @@ export class ProductsService {
     return {
       days: safeDays,
       impressions,
+      likes: likes.size,
       openRate: percentage(productOpens, impressions),
       productClicks,
       productOpens,
       purchases,
+      restockInterest: restockInterest.size,
       saves,
       searchAppearances,
       searchOpenRate: percentage(searchOpens, searchAppearances),

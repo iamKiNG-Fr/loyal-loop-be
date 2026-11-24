@@ -1,5 +1,5 @@
 import { rentalUnit } from "../../common/rental";
-import { isMadeToOrder } from "../../common/product-supply";
+import { isMadeToOrder, isProductSoldOut } from "../../common/product-supply";
 import {
   BadRequestException,
   Injectable,
@@ -444,9 +444,21 @@ export class DiscoveryService {
     if (this.signedEventsRequired() && !signedResult) {
       throw new BadRequestException("A valid discovery result token is required");
     }
-    const target = dto.productId
-      ? await this.prisma.product.findFirst({ where: { id: dto.productId, status: "ACTIVE", visibility: "PUBLIC" }, select: { id: true, businessId: true } })
-      : dto.showcaseId
+    const guestProductLike = !customerAccountId && dto.type === "PRODUCT_SAVED";
+    const product = dto.productId ? await this.prisma.product.findFirst({
+      where: { id: dto.productId, status: "ACTIVE", visibility: "PUBLIC" },
+      select: {
+        id: true,
+        businessId: true,
+        ...(guestProductLike && {
+          attributes: true,
+          launchAt: true,
+          stockCount: true,
+          variants: { select: { active: true, stockCount: true } },
+        }),
+      },
+    }) : null;
+    const target = dto.productId ? product : dto.showcaseId
         ? await this.prisma.showcase.findFirst({ where: { id: dto.showcaseId, status: "PUBLISHED" }, select: { id: true, businessId: true } })
         : await this.prisma.business.findFirst({ where: { id: dto.businessId, platformStatus: "ACTIVE", storeStatus: "OPEN" }, select: { id: true } }).then((business) => business ? { id: business.id, businessId: business.id } : null);
     if (!target) throw new NotFoundException("Discovery target not found");
@@ -481,6 +493,7 @@ export class DiscoveryService {
               surface: dto.surface ?? "explore",
             },
             trustedResult: Boolean(signedResult),
+            ...(guestProductLike && product && isProductSoldOut(product) && { restockInterest: true }),
           },
         },
       });

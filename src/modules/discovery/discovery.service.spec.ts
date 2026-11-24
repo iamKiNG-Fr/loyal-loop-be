@@ -17,6 +17,18 @@ function serviceFixture() {
 }
 
 describe("DiscoveryService public discovery safeguards", () => {
+  it("classifies a guest like using current stock from the product record", async () => {
+    const prisma = {
+      product: { findFirst: vi.fn().mockResolvedValue({ id: "product-1", businessId: "shop-1", stockCount: 0, attributes: {}, launchAt: null, variants: [] }) },
+      commerceEvent: { create: vi.fn().mockResolvedValue({ id: "event-1" }) },
+    };
+    const service = new DiscoveryService(prisma as never, {} as never, { get: vi.fn() } as never);
+    await service.recordEvent({ productId: "product-1", type: "PRODUCT_SAVED" }, undefined, "guest-1");
+    expect(prisma.commerceEvent.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+      type: "PRODUCT_SAVED", businessId: "shop-1", visitorHash: "guest-1", metadata: expect.objectContaining({ restockInterest: true }),
+    }) });
+  });
+
   it("builds sitemap entries from real open shops and media-ready products", async () => {
     const { prisma, service } = serviceFixture();
 

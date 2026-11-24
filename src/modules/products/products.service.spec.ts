@@ -8,6 +8,32 @@ const approvedGeneralAsset = {
   status: "ACTIVE",
 };
 
+describe("product like insights", () => {
+  it("counts a shopper once and keeps out-of-stock interest separate from ordinary likes", async () => {
+    const event = (id: string, type: string, customerAccountId: string | null, metadata: unknown = null, visitorHash: string | null = null) => ({
+      id, type, customerAccountId, visitorHash, metadata, createdAt: new Date(), productId: "product-1",
+    });
+    const prisma = {
+      product: { findFirst: vi.fn().mockResolvedValue({ id: "product-1" }) },
+      commerceEvent: { findMany: vi.fn().mockResolvedValue([
+        event("1", "PRODUCT_WISHLISTED", "customer-1", { restockInterest: true }),
+        event("2", "PRODUCT_SAVED", "customer-1"),
+        event("3", "RESTOCK_INTERESTED", "customer-1"),
+        event("4", "PRODUCT_WISHLISTED", "customer-2", { restockInterest: false }),
+        event("5", "PRODUCT_SAVED", null, { restockInterest: true }, "guest-1"),
+        event("6", "PRODUCT_SAVED", null, { restockInterest: true }, "guest-1"),
+        event("7", "RESTOCK_INTERESTED", "customer-3"),
+      ]) },
+    };
+    const service = new ProductsService(prisma as never, {} as never);
+    await expect(service.analytics({ businessId: "shop-1" } as never, "product-1", 7))
+      .resolves.toMatchObject({ days: 7, likes: 3, restockInterest: 3 });
+    expect(prisma.commerceEvent.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ businessId: "shop-1", createdAt: { gte: expect.any(Date) } }),
+    }));
+  });
+});
+
 describe("product media publishing safety", () => {
   it("allows approved general media", () => {
     expect(mediaAssetCanPublish(approvedGeneralAsset)).toBe(true);
