@@ -523,6 +523,7 @@ export type ActivityEventType = (typeof ActivityEventType)[keyof typeof Activity
 
 
 export const MediaPurpose = {
+  FEEDBACK_IMAGE: 'FEEDBACK_IMAGE',
   BUSINESS_LOGO: 'BUSINESS_LOGO',
   SHOP_COVER: 'SHOP_COVER',
   PRODUCT_IMAGE: 'PRODUCT_IMAGE',

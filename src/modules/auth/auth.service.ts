@@ -3,6 +3,7 @@ import { businessRegions } from "../../common/business-currency";
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
   Inject,
   Injectable,
   Logger,
@@ -416,29 +417,46 @@ export class AuthService {
         "This WhatsApp number already belongs to a Loyal Loop business. Sign in instead.",
       );
     }
-    const started = await this.otpProvider.start(normalizedPhone);
-    await this.prisma.ownerOtpChallenge.updateMany({
-      where: {
-        phone: normalizedPhone,
-        userId: null,
-        verifiedAt: null,
-        expiresAt: { gt: new Date() },
-      },
-      data: { expiresAt: new Date() },
-    });
-    const challenge = await this.prisma.ownerOtpChallenge.create({
+    // Reserve before contacting the provider. A pending reservation cannot be verified.
+    const { reservation, resendAt } = await this.prisma.$transaction(async (tx) => {
+      const resendAt = await this.checkOnboardingSendWindow(tx, "phone", normalizedPhone);
+      const reservation = await tx.ownerOtpChallenge.create({
         data: {
           phone: normalizedPhone,
-          provider: started.provider,
-          providerReference: started.reference,
-          expiresAt: started.expiresAt,
           purpose: "ONBOARDING",
+          provider: "pending",
+          providerReference: `pending:${randomUUID()}`,
+          expiresAt: new Date(0),
         },
+      });
+      return { reservation, resendAt };
     });
-    return {
-      challengeId: challenge.id,
-      expiresAt: challenge.expiresAt,
-    };
+    const started = await this.otpProvider.start(normalizedPhone);
+    const challenge = await this.prisma.$transaction(async (tx) => {
+      await this.lockOnboardingDestination(tx, "phone", normalizedPhone);
+      const newer = await tx.ownerOtpChallenge.findFirst({
+        where: { phone: normalizedPhone, purpose: "ONBOARDING", createdAt: { gt: reservation.createdAt }, provider: { not: "pending" } },
+        select: { id: true },
+      });
+      if (newer) throw new ConflictException("A more recent WhatsApp code was sent. Use the latest one.");
+      // Verify may reuse its reference for a resend within the same code lifetime.
+      await tx.ownerOtpChallenge.updateMany({
+        where: { phone: normalizedPhone, purpose: "ONBOARDING", providerReference: started.reference },
+        data: { providerReference: `retired:${reservation.id}` },
+      });
+      await tx.ownerOtpChallenge.updateMany({
+        where: {
+          phone: normalizedPhone, purpose: "ONBOARDING", verifiedAt: null,
+          createdAt: { lt: reservation.createdAt }, expiresAt: { gt: new Date() },
+        },
+        data: { expiresAt: new Date() },
+      });
+      return tx.ownerOtpChallenge.update({
+        where: { id: reservation.id },
+        data: { provider: started.provider, providerReference: started.reference, expiresAt: started.expiresAt },
+      });
+    });
+    return { challengeId: challenge.id, expiresAt: challenge.expiresAt, resendAt };
   }
 
   async checkOnboardingAvailability(email?: string) {
@@ -469,16 +487,9 @@ export class AuthService {
     const expiresInMinutes = this.onboardingEmailCodeMinutes();
     const expiresAt = new Date(Date.now() + expiresInMinutes * 60_000);
     const codeHash = this.hashOnboardingEmailCode(challengeId, code);
-    const challenge = await this.prisma.$transaction(async (tx) => {
-      await tx.onboardingEmailChallenge.updateMany({
-        where: {
-          email: normalizedEmail,
-          consumedAt: null,
-          expiresAt: { gt: new Date() },
-        },
-        data: { expiresAt: new Date() },
-      });
-      return tx.onboardingEmailChallenge.create({
+    const { challenge, resendAt } = await this.prisma.$transaction(async (tx) => {
+      const resendAt = await this.checkOnboardingSendWindow(tx, "email", normalizedEmail);
+      const challenge = await tx.onboardingEmailChallenge.create({
         data: {
           id: challengeId,
           email: normalizedEmail,
@@ -486,6 +497,7 @@ export class AuthService {
           expiresAt,
         },
       });
+      return { challenge, resendAt };
     });
 
     try {
@@ -508,7 +520,44 @@ export class AuthService {
       );
     }
 
-    return { challengeId: challenge.id, expiresAt: challenge.expiresAt };
+    // Keep the previous code usable if delivery fails, and preserve verified proofs.
+    await this.prisma.onboardingEmailChallenge.updateMany({
+      where: {
+        email: normalizedEmail, verifiedAt: null, consumedAt: null,
+        createdAt: { lt: challenge.createdAt }, expiresAt: { gt: new Date() },
+      },
+      data: { expiresAt: new Date() },
+    });
+    return { challengeId: challenge.id, expiresAt: challenge.expiresAt, resendAt };
+  }
+
+  private async lockOnboardingDestination(tx: Prisma.TransactionClient, channel: "email" | "phone", destination: string) {
+    // Serialize database changes across API replicas without holding a lock during delivery.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`onboarding:${channel}:${destination}`}, 0))`;
+  }
+
+  private async checkOnboardingSendWindow(tx: Prisma.TransactionClient, channel: "email" | "phone", destination: string) {
+    await this.lockOnboardingDestination(tx, channel, destination);
+    const now = Date.now();
+    const windowMs = 10 * 60_000;
+    const createdAt = { gt: new Date(now - windowMs) };
+    const query = { select: { createdAt: true }, orderBy: { createdAt: "desc" as const }, take: 4 };
+    const recent = channel === "email"
+      ? await tx.onboardingEmailChallenge.findMany({ ...query, where: { email: destination, createdAt } })
+      : await tx.ownerOtpChallenge.findMany({ ...query, where: { phone: destination, purpose: "ONBOARDING", createdAt } });
+    const cooldownMs = 60_000;
+    const retryAt = Math.max(
+      recent[0] ? recent[0].createdAt.getTime() + cooldownMs : 0,
+      recent[3] ? recent[3].createdAt.getTime() + windowMs : 0,
+    );
+    if (retryAt > now) {
+      throw new HttpException({
+        message: "A code was requested recently. Check your messages before requesting another.",
+        retryAfterSeconds: Math.ceil((retryAt - now) / 1000),
+      }, 429);
+    }
+    // Include this reservation in the time displayed after a successful fourth send.
+    return new Date(Math.max(now + cooldownMs, recent[2] ? recent[2].createdAt.getTime() + windowMs : 0));
   }
 
   async verifyOnboardingEmail(challengeId: string, code: string) {
@@ -593,11 +642,19 @@ export class AuthService {
     if (attempt.count !== 1) {
       throw new UnauthorizedException("Verification challenge expired");
     }
-    const approved = await this.otpProvider.verify(
-      challenge.providerReference,
-      challenge.phone,
-      code,
-    );
+    let approved: boolean;
+    try {
+      approved = await this.otpProvider.verify(challenge.providerReference, challenge.phone, code);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 429) {
+        // The provider did not evaluate this PIN.
+        await this.prisma.ownerOtpChallenge.updateMany({
+          where: { id: challenge.id, attempts: { gt: 0 }, verifiedAt: null },
+          data: { attempts: { decrement: 1 } },
+        });
+      }
+      throw error;
+    }
     if (!approved) throw new UnauthorizedException("Invalid verification code");
 
     const verifiedAt = new Date();

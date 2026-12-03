@@ -5,6 +5,7 @@ import { AuthService } from "./auth.service";
 function createService() {
   const prisma = {
     $transaction: vi.fn(),
+    $executeRaw: vi.fn(),
     user: {
       findUnique: vi.fn(),
       update: vi.fn(),
@@ -19,12 +20,15 @@ function createService() {
       findUnique: vi.fn(),
     },
     ownerOtpChallenge: {
+      findFirst: vi.fn(),
+      findMany: vi.fn().mockResolvedValue([]),
       create: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     onboardingEmailChallenge: {
+      findMany: vi.fn().mockResolvedValue([]),
       create: vi.fn(),
       findUnique: vi.fn(),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
@@ -156,7 +160,7 @@ describe("AuthService onboarding email verification", () => {
     const { mail, prisma, service } = createService();
     prisma.user.findUnique.mockResolvedValue(null);
     prisma.onboardingEmailChallenge.create.mockImplementation(
-      async ({ data }: { data: Record<string, unknown> }) => data,
+      async ({ data }: { data: Record<string, unknown> }) => ({ ...data, createdAt: new Date() }),
     );
     mail.sendOnboardingEmailVerification.mockResolvedValue(undefined);
 
@@ -173,6 +177,46 @@ describe("AuthService onboarding email verification", () => {
     expect(created.codeHash).not.toBe(sent.code);
     expect(created.codeHash).toMatch(/^[a-f0-9]{64}$/);
     expect(result.challengeId).toBe(created.id);
+  });
+
+  it("rejects duplicate starts before either provider sends and returns a measured retry time", async () => {
+    const { service, prisma, mail, otpProvider } = createService();
+    const recent = [{ createdAt: new Date(Date.now() - 1_000) }];
+    prisma.onboardingEmailChallenge.findMany.mockResolvedValue(recent);
+    prisma.ownerOtpChallenge.findMany.mockResolvedValue(recent);
+    for (const start of [() => service.startOnboardingEmail("early@example.com"), () => service.startOnboardingWhatsapp("+2348012345678")]) {
+      await expect(start()).rejects.toMatchObject({ status: 429, response: { retryAfterSeconds: expect.any(Number) } });
+    }
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(2);
+    expect(mail.sendOnboardingEmailVerification).not.toHaveBeenCalled();
+    expect(otpProvider.start).not.toHaveBeenCalled();
+  });
+
+  it("limits repeat deliveries to one recipient even after the short resend wait", async () => {
+    const { service, prisma, mail } = createService();
+    const now = Date.now();
+    prisma.onboardingEmailChallenge.findMany.mockResolvedValue([1, 2, 3, 4].map(n => ({ createdAt: new Date(now - n * 70_000) })));
+    await expect(service.startOnboardingEmail("Early@Example.com")).rejects.toMatchObject({ status: 429 });
+    expect(prisma.onboardingEmailChallenge.findMany.mock.calls[0][0].where.email).toBe("early@example.com");
+    expect(mail.sendOnboardingEmailVerification).not.toHaveBeenCalled();
+  });
+
+  it("returns the next available send time when this email fills the rolling window", async () => {
+    const { service, prisma } = createService();
+    const now = Date.now();
+    prisma.onboardingEmailChallenge.findMany.mockResolvedValue([1, 2, 3].map(n => ({ createdAt: new Date(now - n * 70_000) })));
+    prisma.onboardingEmailChallenge.create.mockResolvedValue({ id: "fourth", createdAt: new Date(now) });
+    const result = await service.startOnboardingEmail("owner@example.com");
+    expect(result.resendAt.getTime()).toBe(now - 210_000 + 600_000);
+  });
+
+  it("preserves an earlier code when a replacement email fails to send", async () => {
+    const { service, prisma, mail } = createService();
+    prisma.onboardingEmailChallenge.create.mockResolvedValue({ id: "new", createdAt: new Date() });
+    mail.sendOnboardingEmailVerification.mockRejectedValue(new Error("offline"));
+    await expect(service.startOnboardingEmail("owner@example.com")).rejects.toMatchObject({ status: 503 });
+    expect(prisma.onboardingEmailChallenge.updateMany).toHaveBeenCalledTimes(1);
+    expect(prisma.onboardingEmailChallenge.updateMany.mock.calls[0][0].where.id).toBe("new");
   });
 
   it("verifies the matching email code and extends a short registration proof", async () => {
@@ -248,7 +292,8 @@ describe("AuthService WhatsApp owner sign-in", () => {
       reference: "sandbox:salt:hashed-code",
       expiresAt: new Date("2026-07-02T12:30:00.000Z"),
     });
-    prisma.ownerOtpChallenge.create.mockResolvedValue({
+    prisma.ownerOtpChallenge.create.mockResolvedValue({ id: "onboarding-otp-1", createdAt: new Date() });
+    prisma.ownerOtpChallenge.update.mockResolvedValue({
       id: "onboarding-otp-1",
       expiresAt: new Date("2026-07-02T12:30:00.000Z"),
     });
@@ -263,8 +308,9 @@ describe("AuthService WhatsApp owner sign-in", () => {
     expect(prisma.ownerOtpChallenge.updateMany).toHaveBeenCalledWith({
       where: {
         phone: "+2348012345678",
-        userId: null,
+        purpose: "ONBOARDING",
         verifiedAt: null,
+        createdAt: { lt: expect.any(Date) },
         expiresAt: { gt: expect.any(Date) },
       },
       data: { expiresAt: expect.any(Date) },

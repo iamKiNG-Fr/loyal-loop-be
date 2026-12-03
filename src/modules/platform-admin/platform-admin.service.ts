@@ -14,6 +14,7 @@ import type {
   CreateResearchInterviewDto,
   CompleteLegacyFoundingApplicationDto,
 } from "../founding-circle/dto/founding-circle.dto";
+import { MediaService } from "../media/media.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { normalizeE164 } from "../messaging/twilio-whatsapp.provider";
 import type {
@@ -52,6 +53,7 @@ export class PlatformAdminService {
     private readonly prisma: PrismaService,
     private readonly founding: FoundingCircleService,
     private readonly valueFeedback: FoundingValueFeedbackService,
+    private readonly media: MediaService,
   ) {}
 
   async overview(includeDemo = false) {
@@ -899,6 +901,11 @@ export class PlatformAdminService {
       this.prisma.supportRequest.findMany({
         where,
         include: {
+          images: {
+            where: { purpose: "FEEDBACK_IMAGE", status: "ACTIVE" },
+            orderBy: { createdAt: "asc" },
+            select: { id: true, purpose: true, deliveryType: true, format: true, publicId: true, resourceType: true, secureUrl: true, status: true },
+          },
           business: {
             select: {
               id: true,
@@ -915,7 +922,10 @@ export class PlatformAdminService {
       }),
       this.prisma.supportRequest.count({ where }),
     ]);
-    return pageResult(items, total, page, pageSize);
+    return pageResult(items.map(({ images, ...request }) => ({
+      ...request,
+      images: images.map(asset => ({ id: asset.id, url: this.media.protectAsset(asset).secureUrl })),
+    })), total, page, pageSize);
   }
 
   async reviewSupportRequest(

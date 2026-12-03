@@ -271,7 +271,7 @@ export class MediaService {
       where: {
         businessId: auth.businessId,
         status: "ACTIVE",
-        purpose: { notIn: ["PAYMENT_PROOF", "DELIVERY_HANDOFF", "RENTAL_EVIDENCE"] },
+        purpose: { notIn: ["PAYMENT_PROOF", "DELIVERY_HANDOFF", "RENTAL_EVIDENCE", "FEEDBACK_IMAGE"] },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -330,6 +330,7 @@ export class MediaService {
     return this.prisma.mediaAsset.findMany({
       where: {
         status: "ACTIVE",
+        purpose: { not: "FEEDBACK_IMAGE" },
         moderationStatus: { in: ["REVIEW_REQUIRED", "PENDING"] },
       },
       include: {
@@ -464,7 +465,7 @@ export class MediaService {
       include: { productImages: true, productMedia: true, productPosters: true, showcaseImages: true, showcasePosters: true, logoFor: true, coverFor: true, avatarFor: true, deliveryHandoffs: true, paymentProof: true, paymentEvidence: true, rentalReceiveEvidence: true, rentalReturnEvidence: true },
     });
     if (!asset) throw new NotFoundException("Asset not found");
-    if (asset.productImages.length || asset.productMedia.length || asset.productPosters.length || asset.showcaseImages.length || asset.showcasePosters.length || asset.deliveryHandoffs.length || asset.logoFor || asset.coverFor || asset.avatarFor || asset.paymentProof || asset.paymentEvidence || asset.rentalReceiveEvidence || asset.rentalReturnEvidence) {
+    if (asset.supportRequestId || asset.productImages.length || asset.productMedia.length || asset.productPosters.length || asset.showcaseImages.length || asset.showcasePosters.length || asset.deliveryHandoffs.length || asset.logoFor || asset.coverFor || asset.avatarFor || asset.paymentProof || asset.paymentEvidence || asset.rentalReceiveEvidence || asset.rentalReturnEvidence) {
       throw new BadRequestException("Asset is still in use");
     }
     await this.destroyAtProvider(asset.publicId, asset.resourceType, asset.deliveryType);
@@ -772,7 +773,7 @@ function isPublicCatalogPurpose(purpose: MediaPurpose) {
 }
 
 function isSensitivePurpose(purpose: MediaPurpose) {
-  return purpose === "PAYMENT_PROOF" || purpose === "DELIVERY_HANDOFF" || purpose === "RENTAL_EVIDENCE";
+  return purpose === "FEEDBACK_IMAGE" || purpose === "PAYMENT_PROOF" || purpose === "DELIVERY_HANDOFF" || purpose === "RENTAL_EVIDENCE";
 }
 
 function readNumber(value: unknown) {

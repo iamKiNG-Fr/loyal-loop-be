@@ -7876,6 +7876,7 @@ export type BusinessInvitationScalarFieldEnum = (typeof BusinessInvitationScalar
 export const MediaAssetScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
+  supportRequestId: 'supportRequestId',
   uploadedById: 'uploadedById',
   provider: 'provider',
   deliveryType: 'deliveryType',

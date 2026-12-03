@@ -128,7 +128,7 @@ export class AuthController {
   }
 
   @Post("onboarding/whatsapp/start")
-  @Throttle({ default: { limit: 3, ttl: minutes(10) } })
+  @Throttle({ default: { limit: 20, ttl: minutes(10), blockDuration: minutes(1) } })
   async startOnboardingWhatsapp(@Body() dto: StartOwnerOtpDto) {
     return ok(
       await this.auth.startOnboardingWhatsapp(dto.phone),
@@ -143,7 +143,7 @@ export class AuthController {
   }
 
   @Post("onboarding/email/start")
-  @Throttle({ default: { limit: 3, ttl: minutes(10) } })
+  @Throttle({ default: { limit: 20, ttl: minutes(10), blockDuration: minutes(1) } })
   async startOnboardingEmail(@Body() dto: StartOnboardingEmailDto) {
     return ok(
       await this.auth.startOnboardingEmail(dto.email),

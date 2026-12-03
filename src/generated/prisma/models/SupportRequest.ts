@@ -214,6 +214,7 @@ export type SupportRequestWhereInput = {
   kind?: Prisma.EnumSupportRequestKindFilter<"SupportRequest"> | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFilter<"SupportRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportRequest"> | Date | string
+  images?: Prisma.MediaAssetListRelationFilter
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   customerIssue?: Prisma.XOR<Prisma.CustomerIssueNullableScalarRelationFilter, Prisma.CustomerIssueWhereInput> | null
 }
@@ -228,6 +229,7 @@ export type SupportRequestOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  images?: Prisma.MediaAssetOrderByRelationAggregateInput
   business?: Prisma.BusinessOrderByWithRelationInput
   customerIssue?: Prisma.CustomerIssueOrderByWithRelationInput
 }
@@ -245,6 +247,7 @@ export type SupportRequestWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumSupportRequestKindFilter<"SupportRequest"> | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFilter<"SupportRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportRequest"> | Date | string
+  images?: Prisma.MediaAssetListRelationFilter
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   customerIssue?: Prisma.XOR<Prisma.CustomerIssueNullableScalarRelationFilter, Prisma.CustomerIssueWhereInput> | null
 }, "id" | "customerIssueId">
@@ -287,6 +290,7 @@ export type SupportRequestCreateInput = {
   kind?: $Enums.SupportRequestKind
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.MediaAssetCreateNestedManyWithoutSupportRequestInput
   business: Prisma.BusinessCreateNestedOneWithoutSupportRequestsInput
   customerIssue?: Prisma.CustomerIssueCreateNestedOneWithoutSupportRequestInput
 }
@@ -301,6 +305,7 @@ export type SupportRequestUncheckedCreateInput = {
   kind?: $Enums.SupportRequestKind
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutSupportRequestInput
 }
 
 export type SupportRequestUpdateInput = {
@@ -311,6 +316,7 @@ export type SupportRequestUpdateInput = {
   kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.MediaAssetUpdateManyWithoutSupportRequestNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutSupportRequestsNestedInput
   customerIssue?: Prisma.CustomerIssueUpdateOneWithoutSupportRequestNestedInput
 }
@@ -325,6 +331,7 @@ export type SupportRequestUncheckedUpdateInput = {
   kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.MediaAssetUncheckedUpdateManyWithoutSupportRequestNestedInput
 }
 
 export type SupportRequestCreateManyInput = {
@@ -454,6 +461,22 @@ export type SupportRequestUncheckedUpdateManyWithoutBusinessNestedInput = {
   deleteMany?: Prisma.SupportRequestScalarWhereInput | Prisma.SupportRequestScalarWhereInput[]
 }
 
+export type SupportRequestCreateNestedOneWithoutImagesInput = {
+  create?: Prisma.XOR<Prisma.SupportRequestCreateWithoutImagesInput, Prisma.SupportRequestUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.SupportRequestCreateOrConnectWithoutImagesInput
+  connect?: Prisma.SupportRequestWhereUniqueInput
+}
+
+export type SupportRequestUpdateOneWithoutImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportRequestCreateWithoutImagesInput, Prisma.SupportRequestUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.SupportRequestCreateOrConnectWithoutImagesInput
+  upsert?: Prisma.SupportRequestUpsertWithoutImagesInput
+  disconnect?: Prisma.SupportRequestWhereInput | boolean
+  delete?: Prisma.SupportRequestWhereInput | boolean
+  connect?: Prisma.SupportRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SupportRequestUpdateToOneWithWhereWithoutImagesInput, Prisma.SupportRequestUpdateWithoutImagesInput>, Prisma.SupportRequestUncheckedUpdateWithoutImagesInput>
+}
+
 export type SupportRequestCreateNestedOneWithoutCustomerIssueInput = {
   create?: Prisma.XOR<Prisma.SupportRequestCreateWithoutCustomerIssueInput, Prisma.SupportRequestUncheckedCreateWithoutCustomerIssueInput>
   connectOrCreate?: Prisma.SupportRequestCreateOrConnectWithoutCustomerIssueInput
@@ -502,6 +525,7 @@ export type SupportRequestCreateWithoutBusinessInput = {
   kind?: $Enums.SupportRequestKind
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.MediaAssetCreateNestedManyWithoutSupportRequestInput
   customerIssue?: Prisma.CustomerIssueCreateNestedOneWithoutSupportRequestInput
 }
 
@@ -514,6 +538,7 @@ export type SupportRequestUncheckedCreateWithoutBusinessInput = {
   kind?: $Enums.SupportRequestKind
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutSupportRequestInput
 }
 
 export type SupportRequestCreateOrConnectWithoutBusinessInput = {
@@ -557,6 +582,70 @@ export type SupportRequestScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SupportRequest"> | Date | string
 }
 
+export type SupportRequestCreateWithoutImagesInput = {
+  id?: string
+  topic: string
+  message: string
+  status?: $Enums.SupportRequestStatus
+  kind?: $Enums.SupportRequestKind
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutSupportRequestsInput
+  customerIssue?: Prisma.CustomerIssueCreateNestedOneWithoutSupportRequestInput
+}
+
+export type SupportRequestUncheckedCreateWithoutImagesInput = {
+  id?: string
+  businessId: string
+  customerIssueId?: string | null
+  topic: string
+  message: string
+  status?: $Enums.SupportRequestStatus
+  kind?: $Enums.SupportRequestKind
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SupportRequestCreateOrConnectWithoutImagesInput = {
+  where: Prisma.SupportRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.SupportRequestCreateWithoutImagesInput, Prisma.SupportRequestUncheckedCreateWithoutImagesInput>
+}
+
+export type SupportRequestUpsertWithoutImagesInput = {
+  update: Prisma.XOR<Prisma.SupportRequestUpdateWithoutImagesInput, Prisma.SupportRequestUncheckedUpdateWithoutImagesInput>
+  create: Prisma.XOR<Prisma.SupportRequestCreateWithoutImagesInput, Prisma.SupportRequestUncheckedCreateWithoutImagesInput>
+  where?: Prisma.SupportRequestWhereInput
+}
+
+export type SupportRequestUpdateToOneWithWhereWithoutImagesInput = {
+  where?: Prisma.SupportRequestWhereInput
+  data: Prisma.XOR<Prisma.SupportRequestUpdateWithoutImagesInput, Prisma.SupportRequestUncheckedUpdateWithoutImagesInput>
+}
+
+export type SupportRequestUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  topic?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSupportRequestStatusFieldUpdateOperationsInput | $Enums.SupportRequestStatus
+  kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutSupportRequestsNestedInput
+  customerIssue?: Prisma.CustomerIssueUpdateOneWithoutSupportRequestNestedInput
+}
+
+export type SupportRequestUncheckedUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerIssueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSupportRequestStatusFieldUpdateOperationsInput | $Enums.SupportRequestStatus
+  kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type SupportRequestCreateWithoutCustomerIssueInput = {
   id?: string
   topic: string
@@ -565,6 +654,7 @@ export type SupportRequestCreateWithoutCustomerIssueInput = {
   kind?: $Enums.SupportRequestKind
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.MediaAssetCreateNestedManyWithoutSupportRequestInput
   business: Prisma.BusinessCreateNestedOneWithoutSupportRequestsInput
 }
 
@@ -577,6 +667,7 @@ export type SupportRequestUncheckedCreateWithoutCustomerIssueInput = {
   kind?: $Enums.SupportRequestKind
   createdAt?: Date | string
   updatedAt?: Date | string
+  images?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutSupportRequestInput
 }
 
 export type SupportRequestCreateOrConnectWithoutCustomerIssueInput = {
@@ -603,6 +694,7 @@ export type SupportRequestUpdateWithoutCustomerIssueInput = {
   kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.MediaAssetUpdateManyWithoutSupportRequestNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutSupportRequestsNestedInput
 }
 
@@ -615,6 +707,7 @@ export type SupportRequestUncheckedUpdateWithoutCustomerIssueInput = {
   kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.MediaAssetUncheckedUpdateManyWithoutSupportRequestNestedInput
 }
 
 export type SupportRequestCreateManyBusinessInput = {
@@ -636,6 +729,7 @@ export type SupportRequestUpdateWithoutBusinessInput = {
   kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.MediaAssetUpdateManyWithoutSupportRequestNestedInput
   customerIssue?: Prisma.CustomerIssueUpdateOneWithoutSupportRequestNestedInput
 }
 
@@ -648,6 +742,7 @@ export type SupportRequestUncheckedUpdateWithoutBusinessInput = {
   kind?: Prisma.EnumSupportRequestKindFieldUpdateOperationsInput | $Enums.SupportRequestKind
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.MediaAssetUncheckedUpdateManyWithoutSupportRequestNestedInput
 }
 
 export type SupportRequestUncheckedUpdateManyWithoutBusinessInput = {
@@ -662,6 +757,35 @@ export type SupportRequestUncheckedUpdateManyWithoutBusinessInput = {
 }
 
 
+/**
+ * Count Type SupportRequestCountOutputType
+ */
+
+export type SupportRequestCountOutputType = {
+  images: number
+}
+
+export type SupportRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  images?: boolean | SupportRequestCountOutputTypeCountImagesArgs
+}
+
+/**
+ * SupportRequestCountOutputType without action
+ */
+export type SupportRequestCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportRequestCountOutputType
+   */
+  select?: Prisma.SupportRequestCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SupportRequestCountOutputType without action
+ */
+export type SupportRequestCountOutputTypeCountImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MediaAssetWhereInput
+}
+
 
 export type SupportRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -673,8 +797,10 @@ export type SupportRequestSelect<ExtArgs extends runtime.Types.Extensions.Intern
   kind?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  images?: boolean | Prisma.SupportRequest$imagesArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   customerIssue?: boolean | Prisma.SupportRequest$customerIssueArgs<ExtArgs>
+  _count?: boolean | Prisma.SupportRequestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportRequest"]>
 
 export type SupportRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -719,8 +845,10 @@ export type SupportRequestSelectScalar = {
 
 export type SupportRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessId" | "customerIssueId" | "topic" | "message" | "status" | "kind" | "createdAt" | "updatedAt", ExtArgs["result"]["supportRequest"]>
 export type SupportRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  images?: boolean | Prisma.SupportRequest$imagesArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   customerIssue?: boolean | Prisma.SupportRequest$customerIssueArgs<ExtArgs>
+  _count?: boolean | Prisma.SupportRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
@@ -734,6 +862,7 @@ export type SupportRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Typ
 export type $SupportRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SupportRequest"
   objects: {
+    images: Prisma.$MediaAssetPayload<ExtArgs>[]
     business: Prisma.$BusinessPayload<ExtArgs>
     customerIssue: Prisma.$CustomerIssuePayload<ExtArgs> | null
   }
@@ -1141,6 +1270,7 @@ readonly fields: SupportRequestFieldRefs;
  */
 export interface Prisma__SupportRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  images<T extends Prisma.SupportRequest$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportRequest$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customerIssue<T extends Prisma.SupportRequest$customerIssueArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportRequest$customerIssueArgs<ExtArgs>>): Prisma.Prisma__CustomerIssueClient<runtime.Types.Result.GetResult<Prisma.$CustomerIssuePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1579,6 +1709,30 @@ export type SupportRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many SupportRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * SupportRequest.images
+ */
+export type SupportRequest$imagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaAsset
+   */
+  select?: Prisma.MediaAssetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaAsset
+   */
+  omit?: Prisma.MediaAssetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaAssetInclude<ExtArgs> | null
+  where?: Prisma.MediaAssetWhereInput
+  orderBy?: Prisma.MediaAssetOrderByWithRelationInput | Prisma.MediaAssetOrderByWithRelationInput[]
+  cursor?: Prisma.MediaAssetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MediaAssetScalarFieldEnum | Prisma.MediaAssetScalarFieldEnum[]
 }
 
 /**

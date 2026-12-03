@@ -377,6 +377,7 @@ enum ActivityEventType {
 }
 
 enum MediaPurpose {
+  FEEDBACK_IMAGE
   BUSINESS_LOGO
   SHOP_COVER
   PRODUCT_IMAGE
@@ -1295,6 +1296,8 @@ model BusinessInvitation {
 model MediaAsset {
   id                     String                  @id @default(cuid())
   businessId             String
+  supportRequestId       String?
+  supportRequest         SupportRequest?         @relation(fields: [supportRequestId], references: [id], onDelete: SetNull)
   uploadedById           String?
   provider               String                  @default("cloudinary")
   deliveryType           String                  @default("upload")
@@ -1345,6 +1348,7 @@ model MediaAsset {
   deliveryHandoffs       Delivery[]              @relation("DeliveryHandoffAsset")
   moderationReviews      MediaModerationReview[]
 
+  @@index([supportRequestId])
   @@index([businessId, purpose, status])
   @@index([moderationStatus, contentRating, qualityStatus])
   @@index([businessId, exactHash])
@@ -2640,6 +2644,7 @@ model TrustLedgerEntry {
 }
 
 model SupportRequest {
+  images          MediaAsset[]
   id              String               @id @default(cuid())
   businessId      String
   customerIssueId String?              @unique

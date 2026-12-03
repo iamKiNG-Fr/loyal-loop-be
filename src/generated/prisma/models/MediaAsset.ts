@@ -43,6 +43,7 @@ export type MediaAssetSumAggregateOutputType = {
 export type MediaAssetMinAggregateOutputType = {
   id: string | null
   businessId: string | null
+  supportRequestId: string | null
   uploadedById: string | null
   provider: string | null
   deliveryType: string | null
@@ -78,6 +79,7 @@ export type MediaAssetMinAggregateOutputType = {
 export type MediaAssetMaxAggregateOutputType = {
   id: string | null
   businessId: string | null
+  supportRequestId: string | null
   uploadedById: string | null
   provider: string | null
   deliveryType: string | null
@@ -113,6 +115,7 @@ export type MediaAssetMaxAggregateOutputType = {
 export type MediaAssetCountAggregateOutputType = {
   id: number
   businessId: number
+  supportRequestId: number
   uploadedById: number
   provider: number
   deliveryType: number
@@ -166,6 +169,7 @@ export type MediaAssetSumAggregateInputType = {
 export type MediaAssetMinAggregateInputType = {
   id?: true
   businessId?: true
+  supportRequestId?: true
   uploadedById?: true
   provider?: true
   deliveryType?: true
@@ -201,6 +205,7 @@ export type MediaAssetMinAggregateInputType = {
 export type MediaAssetMaxAggregateInputType = {
   id?: true
   businessId?: true
+  supportRequestId?: true
   uploadedById?: true
   provider?: true
   deliveryType?: true
@@ -236,6 +241,7 @@ export type MediaAssetMaxAggregateInputType = {
 export type MediaAssetCountAggregateInputType = {
   id?: true
   businessId?: true
+  supportRequestId?: true
   uploadedById?: true
   provider?: true
   deliveryType?: true
@@ -360,6 +366,7 @@ export type MediaAssetGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 export type MediaAssetGroupByOutputType = {
   id: string
   businessId: string
+  supportRequestId: string | null
   uploadedById: string | null
   provider: string
   deliveryType: string
@@ -420,6 +427,7 @@ export type MediaAssetWhereInput = {
   NOT?: Prisma.MediaAssetWhereInput | Prisma.MediaAssetWhereInput[]
   id?: Prisma.StringFilter<"MediaAsset"> | string
   businessId?: Prisma.StringFilter<"MediaAsset"> | string
+  supportRequestId?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   uploadedById?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   provider?: Prisma.StringFilter<"MediaAsset"> | string
   deliveryType?: Prisma.StringFilter<"MediaAsset"> | string
@@ -452,6 +460,7 @@ export type MediaAssetWhereInput = {
   appealReason?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"MediaAsset"> | Date | string | null
+  supportRequest?: Prisma.XOR<Prisma.SupportRequestNullableScalarRelationFilter, Prisma.SupportRequestWhereInput> | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   logoFor?: Prisma.XOR<Prisma.BusinessNullableScalarRelationFilter, Prisma.BusinessWhereInput> | null
@@ -474,6 +483,7 @@ export type MediaAssetWhereInput = {
 export type MediaAssetOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  supportRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
   uploadedById?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrder
   deliveryType?: Prisma.SortOrder
@@ -506,6 +516,7 @@ export type MediaAssetOrderByWithRelationInput = {
   appealReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportRequest?: Prisma.SupportRequestOrderByWithRelationInput
   business?: Prisma.BusinessOrderByWithRelationInput
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   logoFor?: Prisma.BusinessOrderByWithRelationInput
@@ -533,6 +544,7 @@ export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.MediaAssetWhereInput[]
   NOT?: Prisma.MediaAssetWhereInput | Prisma.MediaAssetWhereInput[]
   businessId?: Prisma.StringFilter<"MediaAsset"> | string
+  supportRequestId?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   uploadedById?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   provider?: Prisma.StringFilter<"MediaAsset"> | string
   deliveryType?: Prisma.StringFilter<"MediaAsset"> | string
@@ -563,6 +575,7 @@ export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
   appealReason?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MediaAsset"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"MediaAsset"> | Date | string | null
+  supportRequest?: Prisma.XOR<Prisma.SupportRequestNullableScalarRelationFilter, Prisma.SupportRequestWhereInput> | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   logoFor?: Prisma.XOR<Prisma.BusinessNullableScalarRelationFilter, Prisma.BusinessWhereInput> | null
@@ -585,6 +598,7 @@ export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
 export type MediaAssetOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  supportRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
   uploadedById?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrder
   deliveryType?: Prisma.SortOrder
@@ -630,6 +644,7 @@ export type MediaAssetScalarWhereWithAggregatesInput = {
   NOT?: Prisma.MediaAssetScalarWhereWithAggregatesInput | Prisma.MediaAssetScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"MediaAsset"> | string
   businessId?: Prisma.StringWithAggregatesFilter<"MediaAsset"> | string
+  supportRequestId?: Prisma.StringNullableWithAggregatesFilter<"MediaAsset"> | string | null
   uploadedById?: Prisma.StringNullableWithAggregatesFilter<"MediaAsset"> | string | null
   provider?: Prisma.StringWithAggregatesFilter<"MediaAsset"> | string
   deliveryType?: Prisma.StringWithAggregatesFilter<"MediaAsset"> | string
@@ -697,6 +712,7 @@ export type MediaAssetCreateInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -719,6 +735,7 @@ export type MediaAssetCreateInput = {
 export type MediaAssetUncheckedCreateInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -801,6 +818,7 @@ export type MediaAssetUpdateInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -823,6 +841,7 @@ export type MediaAssetUpdateInput = {
 export type MediaAssetUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -875,6 +894,7 @@ export type MediaAssetUncheckedUpdateInput = {
 export type MediaAssetCreateManyInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -947,6 +967,7 @@ export type MediaAssetUpdateManyMutationInput = {
 export type MediaAssetUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -999,6 +1020,7 @@ export type MediaAssetOrderByRelationAggregateInput = {
 export type MediaAssetCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  supportRequestId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   deliveryType?: Prisma.SortOrder
@@ -1043,6 +1065,7 @@ export type MediaAssetAvgOrderByAggregateInput = {
 export type MediaAssetMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  supportRequestId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   deliveryType?: Prisma.SortOrder
@@ -1078,6 +1101,7 @@ export type MediaAssetMaxOrderByAggregateInput = {
 export type MediaAssetMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  supportRequestId?: Prisma.SortOrder
   uploadedById?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   deliveryType?: Prisma.SortOrder
@@ -1456,6 +1480,48 @@ export type MediaAssetUpdateOneWithoutDeliveryHandoffsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutDeliveryHandoffsInput, Prisma.MediaAssetUpdateWithoutDeliveryHandoffsInput>, Prisma.MediaAssetUncheckedUpdateWithoutDeliveryHandoffsInput>
 }
 
+export type MediaAssetCreateNestedManyWithoutSupportRequestInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput> | Prisma.MediaAssetCreateWithoutSupportRequestInput[] | Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput[]
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput | Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput[]
+  createMany?: Prisma.MediaAssetCreateManySupportRequestInputEnvelope
+  connect?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+}
+
+export type MediaAssetUncheckedCreateNestedManyWithoutSupportRequestInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput> | Prisma.MediaAssetCreateWithoutSupportRequestInput[] | Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput[]
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput | Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput[]
+  createMany?: Prisma.MediaAssetCreateManySupportRequestInputEnvelope
+  connect?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+}
+
+export type MediaAssetUpdateManyWithoutSupportRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput> | Prisma.MediaAssetCreateWithoutSupportRequestInput[] | Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput[]
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput | Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput[]
+  upsert?: Prisma.MediaAssetUpsertWithWhereUniqueWithoutSupportRequestInput | Prisma.MediaAssetUpsertWithWhereUniqueWithoutSupportRequestInput[]
+  createMany?: Prisma.MediaAssetCreateManySupportRequestInputEnvelope
+  set?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  disconnect?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  delete?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  connect?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  update?: Prisma.MediaAssetUpdateWithWhereUniqueWithoutSupportRequestInput | Prisma.MediaAssetUpdateWithWhereUniqueWithoutSupportRequestInput[]
+  updateMany?: Prisma.MediaAssetUpdateManyWithWhereWithoutSupportRequestInput | Prisma.MediaAssetUpdateManyWithWhereWithoutSupportRequestInput[]
+  deleteMany?: Prisma.MediaAssetScalarWhereInput | Prisma.MediaAssetScalarWhereInput[]
+}
+
+export type MediaAssetUncheckedUpdateManyWithoutSupportRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput> | Prisma.MediaAssetCreateWithoutSupportRequestInput[] | Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput[]
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput | Prisma.MediaAssetCreateOrConnectWithoutSupportRequestInput[]
+  upsert?: Prisma.MediaAssetUpsertWithWhereUniqueWithoutSupportRequestInput | Prisma.MediaAssetUpsertWithWhereUniqueWithoutSupportRequestInput[]
+  createMany?: Prisma.MediaAssetCreateManySupportRequestInputEnvelope
+  set?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  disconnect?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  delete?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  connect?: Prisma.MediaAssetWhereUniqueInput | Prisma.MediaAssetWhereUniqueInput[]
+  update?: Prisma.MediaAssetUpdateWithWhereUniqueWithoutSupportRequestInput | Prisma.MediaAssetUpdateWithWhereUniqueWithoutSupportRequestInput[]
+  updateMany?: Prisma.MediaAssetUpdateManyWithWhereWithoutSupportRequestInput | Prisma.MediaAssetUpdateManyWithWhereWithoutSupportRequestInput[]
+  deleteMany?: Prisma.MediaAssetScalarWhereInput | Prisma.MediaAssetScalarWhereInput[]
+}
+
 export type MediaAssetCreateWithoutUploadedByInput = {
   id?: string
   provider?: string
@@ -1489,6 +1555,7 @@ export type MediaAssetCreateWithoutUploadedByInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
   coverFor?: Prisma.BusinessCreateNestedOneWithoutCoverAssetInput
@@ -1510,6 +1577,7 @@ export type MediaAssetCreateWithoutUploadedByInput = {
 export type MediaAssetUncheckedCreateWithoutUploadedByInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   provider?: string
   deliveryType?: string
   publicId: string
@@ -1601,6 +1669,7 @@ export type MediaAssetCreateWithoutAvatarForInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -1622,6 +1691,7 @@ export type MediaAssetCreateWithoutAvatarForInput = {
 export type MediaAssetUncheckedCreateWithoutAvatarForInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -1697,6 +1767,7 @@ export type MediaAssetScalarWhereInput = {
   NOT?: Prisma.MediaAssetScalarWhereInput | Prisma.MediaAssetScalarWhereInput[]
   id?: Prisma.StringFilter<"MediaAsset"> | string
   businessId?: Prisma.StringFilter<"MediaAsset"> | string
+  supportRequestId?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   uploadedById?: Prisma.StringNullableFilter<"MediaAsset"> | string | null
   provider?: Prisma.StringFilter<"MediaAsset"> | string
   deliveryType?: Prisma.StringFilter<"MediaAsset"> | string
@@ -1775,6 +1846,7 @@ export type MediaAssetUpdateWithoutAvatarForInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -1796,6 +1868,7 @@ export type MediaAssetUpdateWithoutAvatarForInput = {
 export type MediaAssetUncheckedUpdateWithoutAvatarForInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1877,6 +1950,7 @@ export type MediaAssetCreateWithoutLogoForInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   coverFor?: Prisma.BusinessCreateNestedOneWithoutCoverAssetInput
@@ -1898,6 +1972,7 @@ export type MediaAssetCreateWithoutLogoForInput = {
 export type MediaAssetUncheckedCreateWithoutLogoForInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -1984,6 +2059,7 @@ export type MediaAssetCreateWithoutCoverForInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -2005,6 +2081,7 @@ export type MediaAssetCreateWithoutCoverForInput = {
 export type MediaAssetUncheckedCreateWithoutCoverForInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -2091,6 +2168,7 @@ export type MediaAssetCreateWithoutBusinessInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
   coverFor?: Prisma.BusinessCreateNestedOneWithoutCoverAssetInput
@@ -2111,6 +2189,7 @@ export type MediaAssetCreateWithoutBusinessInput = {
 
 export type MediaAssetUncheckedCreateWithoutBusinessInput = {
   id?: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -2214,6 +2293,7 @@ export type MediaAssetUpdateWithoutLogoForInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   coverFor?: Prisma.BusinessUpdateOneWithoutCoverAssetNestedInput
@@ -2235,6 +2315,7 @@ export type MediaAssetUpdateWithoutLogoForInput = {
 export type MediaAssetUncheckedUpdateWithoutLogoForInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2327,6 +2408,7 @@ export type MediaAssetUpdateWithoutCoverForInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -2348,6 +2430,7 @@ export type MediaAssetUpdateWithoutCoverForInput = {
 export type MediaAssetUncheckedUpdateWithoutCoverForInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2445,6 +2528,7 @@ export type MediaAssetCreateWithoutModerationReviewsInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -2466,6 +2550,7 @@ export type MediaAssetCreateWithoutModerationReviewsInput = {
 export type MediaAssetUncheckedCreateWithoutModerationReviewsInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -2563,6 +2648,7 @@ export type MediaAssetUpdateWithoutModerationReviewsInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -2584,6 +2670,7 @@ export type MediaAssetUpdateWithoutModerationReviewsInput = {
 export type MediaAssetUncheckedUpdateWithoutModerationReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2665,6 +2752,7 @@ export type MediaAssetCreateWithoutProductImagesInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -2686,6 +2774,7 @@ export type MediaAssetCreateWithoutProductImagesInput = {
 export type MediaAssetUncheckedCreateWithoutProductImagesInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -2783,6 +2872,7 @@ export type MediaAssetUpdateWithoutProductImagesInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -2804,6 +2894,7 @@ export type MediaAssetUpdateWithoutProductImagesInput = {
 export type MediaAssetUncheckedUpdateWithoutProductImagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2885,6 +2976,7 @@ export type MediaAssetCreateWithoutProductMediaInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -2906,6 +2998,7 @@ export type MediaAssetCreateWithoutProductMediaInput = {
 export type MediaAssetUncheckedCreateWithoutProductMediaInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -2992,6 +3085,7 @@ export type MediaAssetCreateWithoutProductPostersInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -3013,6 +3107,7 @@ export type MediaAssetCreateWithoutProductPostersInput = {
 export type MediaAssetUncheckedCreateWithoutProductPostersInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -3110,6 +3205,7 @@ export type MediaAssetUpdateWithoutProductMediaInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -3131,6 +3227,7 @@ export type MediaAssetUpdateWithoutProductMediaInput = {
 export type MediaAssetUncheckedUpdateWithoutProductMediaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3223,6 +3320,7 @@ export type MediaAssetUpdateWithoutProductPostersInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -3244,6 +3342,7 @@ export type MediaAssetUpdateWithoutProductPostersInput = {
 export type MediaAssetUncheckedUpdateWithoutProductPostersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3325,6 +3424,7 @@ export type MediaAssetCreateWithoutShowcaseImagesInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -3346,6 +3446,7 @@ export type MediaAssetCreateWithoutShowcaseImagesInput = {
 export type MediaAssetUncheckedCreateWithoutShowcaseImagesInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -3432,6 +3533,7 @@ export type MediaAssetCreateWithoutShowcasePostersInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -3453,6 +3555,7 @@ export type MediaAssetCreateWithoutShowcasePostersInput = {
 export type MediaAssetUncheckedCreateWithoutShowcasePostersInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -3550,6 +3653,7 @@ export type MediaAssetUpdateWithoutShowcaseImagesInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -3571,6 +3675,7 @@ export type MediaAssetUpdateWithoutShowcaseImagesInput = {
 export type MediaAssetUncheckedUpdateWithoutShowcaseImagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3663,6 +3768,7 @@ export type MediaAssetUpdateWithoutShowcasePostersInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -3684,6 +3790,7 @@ export type MediaAssetUpdateWithoutShowcasePostersInput = {
 export type MediaAssetUncheckedUpdateWithoutShowcasePostersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3765,6 +3872,7 @@ export type MediaAssetCreateWithoutStorefrontStoryAssetsInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -3786,6 +3894,7 @@ export type MediaAssetCreateWithoutStorefrontStoryAssetsInput = {
 export type MediaAssetUncheckedCreateWithoutStorefrontStoryAssetsInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -3883,6 +3992,7 @@ export type MediaAssetUpdateWithoutStorefrontStoryAssetsInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -3904,6 +4014,7 @@ export type MediaAssetUpdateWithoutStorefrontStoryAssetsInput = {
 export type MediaAssetUncheckedUpdateWithoutStorefrontStoryAssetsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3985,6 +4096,7 @@ export type MediaAssetCreateWithoutRentalReceiveEvidenceInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -4006,6 +4118,7 @@ export type MediaAssetCreateWithoutRentalReceiveEvidenceInput = {
 export type MediaAssetUncheckedCreateWithoutRentalReceiveEvidenceInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -4092,6 +4205,7 @@ export type MediaAssetCreateWithoutRentalReturnEvidenceInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -4113,6 +4227,7 @@ export type MediaAssetCreateWithoutRentalReturnEvidenceInput = {
 export type MediaAssetUncheckedCreateWithoutRentalReturnEvidenceInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -4210,6 +4325,7 @@ export type MediaAssetUpdateWithoutRentalReceiveEvidenceInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -4231,6 +4347,7 @@ export type MediaAssetUpdateWithoutRentalReceiveEvidenceInput = {
 export type MediaAssetUncheckedUpdateWithoutRentalReceiveEvidenceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4323,6 +4440,7 @@ export type MediaAssetUpdateWithoutRentalReturnEvidenceInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -4344,6 +4462,7 @@ export type MediaAssetUpdateWithoutRentalReturnEvidenceInput = {
 export type MediaAssetUncheckedUpdateWithoutRentalReturnEvidenceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4425,6 +4544,7 @@ export type MediaAssetCreateWithoutPaymentEvidenceInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -4446,6 +4566,7 @@ export type MediaAssetCreateWithoutPaymentEvidenceInput = {
 export type MediaAssetUncheckedCreateWithoutPaymentEvidenceInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -4543,6 +4664,7 @@ export type MediaAssetUpdateWithoutPaymentEvidenceInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -4564,6 +4686,7 @@ export type MediaAssetUpdateWithoutPaymentEvidenceInput = {
 export type MediaAssetUncheckedUpdateWithoutPaymentEvidenceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4645,6 +4768,7 @@ export type MediaAssetCreateWithoutPaymentProofInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -4666,6 +4790,7 @@ export type MediaAssetCreateWithoutPaymentProofInput = {
 export type MediaAssetUncheckedCreateWithoutPaymentProofInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -4763,6 +4888,7 @@ export type MediaAssetUpdateWithoutPaymentProofInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -4784,6 +4910,7 @@ export type MediaAssetUpdateWithoutPaymentProofInput = {
 export type MediaAssetUncheckedUpdateWithoutPaymentProofInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4865,6 +4992,7 @@ export type MediaAssetCreateWithoutDeliveryHandoffsInput = {
   appealReason?: string | null
   createdAt?: Date | string
   deletedAt?: Date | string | null
+  supportRequest?: Prisma.SupportRequestCreateNestedOneWithoutImagesInput
   business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
   logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
@@ -4886,6 +5014,7 @@ export type MediaAssetCreateWithoutDeliveryHandoffsInput = {
 export type MediaAssetUncheckedCreateWithoutDeliveryHandoffsInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -4983,6 +5112,7 @@ export type MediaAssetUpdateWithoutDeliveryHandoffsInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
@@ -5004,6 +5134,7 @@ export type MediaAssetUpdateWithoutDeliveryHandoffsInput = {
 export type MediaAssetUncheckedUpdateWithoutDeliveryHandoffsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5052,9 +5183,140 @@ export type MediaAssetUncheckedUpdateWithoutDeliveryHandoffsInput = {
   moderationReviews?: Prisma.MediaModerationReviewUncheckedUpdateManyWithoutAssetNestedInput
 }
 
+export type MediaAssetCreateWithoutSupportRequestInput = {
+  id?: string
+  provider?: string
+  deliveryType?: string
+  publicId: string
+  secureUrl: string
+  resourceType?: string
+  mimeType?: string | null
+  format: string
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  bytes: number
+  version?: string | null
+  originalFilename?: string | null
+  purpose: $Enums.MediaPurpose
+  status?: $Enums.MediaStatus
+  qualityStatus?: $Enums.MediaQualityStatus
+  moderationStatus?: $Enums.MediaModerationStatus
+  contentRating?: $Enums.MediaContentRating
+  qualityMetrics?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationProvider?: string | null
+  moderationModelVersion?: string | null
+  moderationEventId?: string | null
+  moderationNotifiedAt?: Date | string | null
+  exactHash?: string | null
+  perceptualHash?: string | null
+  assessedAt?: Date | string | null
+  appealedAt?: Date | string | null
+  appealReason?: string | null
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  business: Prisma.BusinessCreateNestedOneWithoutAssetsInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedAssetsInput
+  logoFor?: Prisma.BusinessCreateNestedOneWithoutLogoAssetInput
+  coverFor?: Prisma.BusinessCreateNestedOneWithoutCoverAssetInput
+  avatarFor?: Prisma.UserCreateNestedOneWithoutAvatarAssetInput
+  productImages?: Prisma.ProductImageCreateNestedManyWithoutAssetInput
+  productMedia?: Prisma.ProductMediaCreateNestedManyWithoutAssetInput
+  productPosters?: Prisma.ProductMediaCreateNestedManyWithoutPosterAssetInput
+  showcaseImages?: Prisma.ShowcaseCreateNestedManyWithoutAssetInput
+  showcasePosters?: Prisma.ShowcaseCreateNestedManyWithoutPosterAssetInput
+  storefrontStoryAssets?: Prisma.StorefrontStoryCreateNestedManyWithoutAssetInput
+  paymentProof?: Prisma.PaymentProofCreateNestedOneWithoutAssetInput
+  rentalReceiveEvidence?: Prisma.SaleItemCreateNestedOneWithoutRentalReceiveAssetInput
+  rentalReturnEvidence?: Prisma.SaleItemCreateNestedOneWithoutRentalReturnAssetInput
+  paymentEvidence?: Prisma.PaymentEntryCreateNestedOneWithoutEvidenceAssetInput
+  deliveryHandoffs?: Prisma.DeliveryCreateNestedManyWithoutHandoffAssetInput
+  moderationReviews?: Prisma.MediaModerationReviewCreateNestedManyWithoutAssetInput
+}
+
+export type MediaAssetUncheckedCreateWithoutSupportRequestInput = {
+  id?: string
+  businessId: string
+  uploadedById?: string | null
+  provider?: string
+  deliveryType?: string
+  publicId: string
+  secureUrl: string
+  resourceType?: string
+  mimeType?: string | null
+  format: string
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  bytes: number
+  version?: string | null
+  originalFilename?: string | null
+  purpose: $Enums.MediaPurpose
+  status?: $Enums.MediaStatus
+  qualityStatus?: $Enums.MediaQualityStatus
+  moderationStatus?: $Enums.MediaModerationStatus
+  contentRating?: $Enums.MediaContentRating
+  qualityMetrics?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationProvider?: string | null
+  moderationModelVersion?: string | null
+  moderationEventId?: string | null
+  moderationNotifiedAt?: Date | string | null
+  exactHash?: string | null
+  perceptualHash?: string | null
+  assessedAt?: Date | string | null
+  appealedAt?: Date | string | null
+  appealReason?: string | null
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  logoFor?: Prisma.BusinessUncheckedCreateNestedOneWithoutLogoAssetInput
+  coverFor?: Prisma.BusinessUncheckedCreateNestedOneWithoutCoverAssetInput
+  avatarFor?: Prisma.UserUncheckedCreateNestedOneWithoutAvatarAssetInput
+  productImages?: Prisma.ProductImageUncheckedCreateNestedManyWithoutAssetInput
+  productMedia?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutAssetInput
+  productPosters?: Prisma.ProductMediaUncheckedCreateNestedManyWithoutPosterAssetInput
+  showcaseImages?: Prisma.ShowcaseUncheckedCreateNestedManyWithoutAssetInput
+  showcasePosters?: Prisma.ShowcaseUncheckedCreateNestedManyWithoutPosterAssetInput
+  storefrontStoryAssets?: Prisma.StorefrontStoryUncheckedCreateNestedManyWithoutAssetInput
+  paymentProof?: Prisma.PaymentProofUncheckedCreateNestedOneWithoutAssetInput
+  rentalReceiveEvidence?: Prisma.SaleItemUncheckedCreateNestedOneWithoutRentalReceiveAssetInput
+  rentalReturnEvidence?: Prisma.SaleItemUncheckedCreateNestedOneWithoutRentalReturnAssetInput
+  paymentEvidence?: Prisma.PaymentEntryUncheckedCreateNestedOneWithoutEvidenceAssetInput
+  deliveryHandoffs?: Prisma.DeliveryUncheckedCreateNestedManyWithoutHandoffAssetInput
+  moderationReviews?: Prisma.MediaModerationReviewUncheckedCreateNestedManyWithoutAssetInput
+}
+
+export type MediaAssetCreateOrConnectWithoutSupportRequestInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput>
+}
+
+export type MediaAssetCreateManySupportRequestInputEnvelope = {
+  data: Prisma.MediaAssetCreateManySupportRequestInput | Prisma.MediaAssetCreateManySupportRequestInput[]
+  skipDuplicates?: boolean
+}
+
+export type MediaAssetUpsertWithWhereUniqueWithoutSupportRequestInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  update: Prisma.XOR<Prisma.MediaAssetUpdateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedUpdateWithoutSupportRequestInput>
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedCreateWithoutSupportRequestInput>
+}
+
+export type MediaAssetUpdateWithWhereUniqueWithoutSupportRequestInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateWithoutSupportRequestInput, Prisma.MediaAssetUncheckedUpdateWithoutSupportRequestInput>
+}
+
+export type MediaAssetUpdateManyWithWhereWithoutSupportRequestInput = {
+  where: Prisma.MediaAssetScalarWhereInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateManyMutationInput, Prisma.MediaAssetUncheckedUpdateManyWithoutSupportRequestInput>
+}
+
 export type MediaAssetCreateManyUploadedByInput = {
   id?: string
   businessId: string
+  supportRequestId?: string | null
   provider?: string
   deliveryType?: string
   publicId: string
@@ -5121,6 +5383,7 @@ export type MediaAssetUpdateWithoutUploadedByInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
   coverFor?: Prisma.BusinessUpdateOneWithoutCoverAssetNestedInput
@@ -5142,6 +5405,7 @@ export type MediaAssetUpdateWithoutUploadedByInput = {
 export type MediaAssetUncheckedUpdateWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5193,6 +5457,7 @@ export type MediaAssetUncheckedUpdateWithoutUploadedByInput = {
 export type MediaAssetUncheckedUpdateManyWithoutUploadedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5228,6 +5493,7 @@ export type MediaAssetUncheckedUpdateManyWithoutUploadedByInput = {
 
 export type MediaAssetCreateManyBusinessInput = {
   id?: string
+  supportRequestId?: string | null
   uploadedById?: string | null
   provider?: string
   deliveryType?: string
@@ -5295,6 +5561,7 @@ export type MediaAssetUpdateWithoutBusinessInput = {
   appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportRequest?: Prisma.SupportRequestUpdateOneWithoutImagesNestedInput
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
   logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
   coverFor?: Prisma.BusinessUpdateOneWithoutCoverAssetNestedInput
@@ -5315,6 +5582,7 @@ export type MediaAssetUpdateWithoutBusinessInput = {
 
 export type MediaAssetUncheckedUpdateWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5366,6 +5634,185 @@ export type MediaAssetUncheckedUpdateWithoutBusinessInput = {
 
 export type MediaAssetUncheckedUpdateManyWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  supportRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  secureUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  format?: Prisma.StringFieldUpdateOperationsInput | string
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bytes?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purpose?: Prisma.EnumMediaPurposeFieldUpdateOperationsInput | $Enums.MediaPurpose
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  qualityStatus?: Prisma.EnumMediaQualityStatusFieldUpdateOperationsInput | $Enums.MediaQualityStatus
+  moderationStatus?: Prisma.EnumMediaModerationStatusFieldUpdateOperationsInput | $Enums.MediaModerationStatus
+  contentRating?: Prisma.EnumMediaContentRatingFieldUpdateOperationsInput | $Enums.MediaContentRating
+  qualityMetrics?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationModelVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exactHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perceptualHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type MediaAssetCreateManySupportRequestInput = {
+  id?: string
+  businessId: string
+  uploadedById?: string | null
+  provider?: string
+  deliveryType?: string
+  publicId: string
+  secureUrl: string
+  resourceType?: string
+  mimeType?: string | null
+  format: string
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  bytes: number
+  version?: string | null
+  originalFilename?: string | null
+  purpose: $Enums.MediaPurpose
+  status?: $Enums.MediaStatus
+  qualityStatus?: $Enums.MediaQualityStatus
+  moderationStatus?: $Enums.MediaModerationStatus
+  contentRating?: $Enums.MediaContentRating
+  qualityMetrics?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationProvider?: string | null
+  moderationModelVersion?: string | null
+  moderationEventId?: string | null
+  moderationNotifiedAt?: Date | string | null
+  exactHash?: string | null
+  perceptualHash?: string | null
+  assessedAt?: Date | string | null
+  appealedAt?: Date | string | null
+  appealReason?: string | null
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type MediaAssetUpdateWithoutSupportRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  secureUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  format?: Prisma.StringFieldUpdateOperationsInput | string
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bytes?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purpose?: Prisma.EnumMediaPurposeFieldUpdateOperationsInput | $Enums.MediaPurpose
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  qualityStatus?: Prisma.EnumMediaQualityStatusFieldUpdateOperationsInput | $Enums.MediaQualityStatus
+  moderationStatus?: Prisma.EnumMediaModerationStatusFieldUpdateOperationsInput | $Enums.MediaModerationStatus
+  contentRating?: Prisma.EnumMediaContentRatingFieldUpdateOperationsInput | $Enums.MediaContentRating
+  qualityMetrics?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationModelVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exactHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perceptualHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  business?: Prisma.BusinessUpdateOneRequiredWithoutAssetsNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedAssetsNestedInput
+  logoFor?: Prisma.BusinessUpdateOneWithoutLogoAssetNestedInput
+  coverFor?: Prisma.BusinessUpdateOneWithoutCoverAssetNestedInput
+  avatarFor?: Prisma.UserUpdateOneWithoutAvatarAssetNestedInput
+  productImages?: Prisma.ProductImageUpdateManyWithoutAssetNestedInput
+  productMedia?: Prisma.ProductMediaUpdateManyWithoutAssetNestedInput
+  productPosters?: Prisma.ProductMediaUpdateManyWithoutPosterAssetNestedInput
+  showcaseImages?: Prisma.ShowcaseUpdateManyWithoutAssetNestedInput
+  showcasePosters?: Prisma.ShowcaseUpdateManyWithoutPosterAssetNestedInput
+  storefrontStoryAssets?: Prisma.StorefrontStoryUpdateManyWithoutAssetNestedInput
+  paymentProof?: Prisma.PaymentProofUpdateOneWithoutAssetNestedInput
+  rentalReceiveEvidence?: Prisma.SaleItemUpdateOneWithoutRentalReceiveAssetNestedInput
+  rentalReturnEvidence?: Prisma.SaleItemUpdateOneWithoutRentalReturnAssetNestedInput
+  paymentEvidence?: Prisma.PaymentEntryUpdateOneWithoutEvidenceAssetNestedInput
+  deliveryHandoffs?: Prisma.DeliveryUpdateManyWithoutHandoffAssetNestedInput
+  moderationReviews?: Prisma.MediaModerationReviewUpdateManyWithoutAssetNestedInput
+}
+
+export type MediaAssetUncheckedUpdateWithoutSupportRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  secureUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  format?: Prisma.StringFieldUpdateOperationsInput | string
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  bytes?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purpose?: Prisma.EnumMediaPurposeFieldUpdateOperationsInput | $Enums.MediaPurpose
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  qualityStatus?: Prisma.EnumMediaQualityStatusFieldUpdateOperationsInput | $Enums.MediaQualityStatus
+  moderationStatus?: Prisma.EnumMediaModerationStatusFieldUpdateOperationsInput | $Enums.MediaModerationStatus
+  contentRating?: Prisma.EnumMediaContentRatingFieldUpdateOperationsInput | $Enums.MediaContentRating
+  qualityMetrics?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  moderationProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationModelVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moderationNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  exactHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  perceptualHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assessedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appealedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  appealReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  logoFor?: Prisma.BusinessUncheckedUpdateOneWithoutLogoAssetNestedInput
+  coverFor?: Prisma.BusinessUncheckedUpdateOneWithoutCoverAssetNestedInput
+  avatarFor?: Prisma.UserUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  productImages?: Prisma.ProductImageUncheckedUpdateManyWithoutAssetNestedInput
+  productMedia?: Prisma.ProductMediaUncheckedUpdateManyWithoutAssetNestedInput
+  productPosters?: Prisma.ProductMediaUncheckedUpdateManyWithoutPosterAssetNestedInput
+  showcaseImages?: Prisma.ShowcaseUncheckedUpdateManyWithoutAssetNestedInput
+  showcasePosters?: Prisma.ShowcaseUncheckedUpdateManyWithoutPosterAssetNestedInput
+  storefrontStoryAssets?: Prisma.StorefrontStoryUncheckedUpdateManyWithoutAssetNestedInput
+  paymentProof?: Prisma.PaymentProofUncheckedUpdateOneWithoutAssetNestedInput
+  rentalReceiveEvidence?: Prisma.SaleItemUncheckedUpdateOneWithoutRentalReceiveAssetNestedInput
+  rentalReturnEvidence?: Prisma.SaleItemUncheckedUpdateOneWithoutRentalReturnAssetNestedInput
+  paymentEvidence?: Prisma.PaymentEntryUncheckedUpdateOneWithoutEvidenceAssetNestedInput
+  deliveryHandoffs?: Prisma.DeliveryUncheckedUpdateManyWithoutHandoffAssetNestedInput
+  moderationReviews?: Prisma.MediaModerationReviewUncheckedUpdateManyWithoutAssetNestedInput
+}
+
+export type MediaAssetUncheckedUpdateManyWithoutSupportRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   deliveryType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5497,6 +5944,7 @@ export type MediaAssetCountOutputTypeCountModerationReviewsArgs<ExtArgs extends 
 export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   businessId?: boolean
+  supportRequestId?: boolean
   uploadedById?: boolean
   provider?: boolean
   deliveryType?: boolean
@@ -5529,6 +5977,7 @@ export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   appealReason?: boolean
   createdAt?: boolean
   deletedAt?: boolean
+  supportRequest?: boolean | Prisma.MediaAsset$supportRequestArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
   logoFor?: boolean | Prisma.MediaAsset$logoForArgs<ExtArgs>
@@ -5552,6 +6001,7 @@ export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type MediaAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   businessId?: boolean
+  supportRequestId?: boolean
   uploadedById?: boolean
   provider?: boolean
   deliveryType?: boolean
@@ -5584,6 +6034,7 @@ export type MediaAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   appealReason?: boolean
   createdAt?: boolean
   deletedAt?: boolean
+  supportRequest?: boolean | Prisma.MediaAsset$supportRequestArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
 }, ExtArgs["result"]["mediaAsset"]>
@@ -5591,6 +6042,7 @@ export type MediaAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type MediaAssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   businessId?: boolean
+  supportRequestId?: boolean
   uploadedById?: boolean
   provider?: boolean
   deliveryType?: boolean
@@ -5623,6 +6075,7 @@ export type MediaAssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   appealReason?: boolean
   createdAt?: boolean
   deletedAt?: boolean
+  supportRequest?: boolean | Prisma.MediaAsset$supportRequestArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
 }, ExtArgs["result"]["mediaAsset"]>
@@ -5630,6 +6083,7 @@ export type MediaAssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type MediaAssetSelectScalar = {
   id?: boolean
   businessId?: boolean
+  supportRequestId?: boolean
   uploadedById?: boolean
   provider?: boolean
   deliveryType?: boolean
@@ -5664,8 +6118,9 @@ export type MediaAssetSelectScalar = {
   deletedAt?: boolean
 }
 
-export type MediaAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessId" | "uploadedById" | "provider" | "deliveryType" | "publicId" | "secureUrl" | "resourceType" | "mimeType" | "format" | "width" | "height" | "durationSeconds" | "bytes" | "version" | "originalFilename" | "purpose" | "status" | "qualityStatus" | "moderationStatus" | "contentRating" | "qualityMetrics" | "moderationLabels" | "moderationProvider" | "moderationModelVersion" | "moderationEventId" | "moderationNotifiedAt" | "exactHash" | "perceptualHash" | "assessedAt" | "appealedAt" | "appealReason" | "createdAt" | "deletedAt", ExtArgs["result"]["mediaAsset"]>
+export type MediaAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessId" | "supportRequestId" | "uploadedById" | "provider" | "deliveryType" | "publicId" | "secureUrl" | "resourceType" | "mimeType" | "format" | "width" | "height" | "durationSeconds" | "bytes" | "version" | "originalFilename" | "purpose" | "status" | "qualityStatus" | "moderationStatus" | "contentRating" | "qualityMetrics" | "moderationLabels" | "moderationProvider" | "moderationModelVersion" | "moderationEventId" | "moderationNotifiedAt" | "exactHash" | "perceptualHash" | "assessedAt" | "appealedAt" | "appealReason" | "createdAt" | "deletedAt", ExtArgs["result"]["mediaAsset"]>
 export type MediaAssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  supportRequest?: boolean | Prisma.MediaAsset$supportRequestArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
   logoFor?: boolean | Prisma.MediaAsset$logoForArgs<ExtArgs>
@@ -5686,10 +6141,12 @@ export type MediaAssetInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.MediaAssetCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MediaAssetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  supportRequest?: boolean | Prisma.MediaAsset$supportRequestArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
 }
 export type MediaAssetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  supportRequest?: boolean | Prisma.MediaAsset$supportRequestArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   uploadedBy?: boolean | Prisma.MediaAsset$uploadedByArgs<ExtArgs>
 }
@@ -5697,6 +6154,7 @@ export type MediaAssetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type $MediaAssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MediaAsset"
   objects: {
+    supportRequest: Prisma.$SupportRequestPayload<ExtArgs> | null
     business: Prisma.$BusinessPayload<ExtArgs>
     uploadedBy: Prisma.$UserPayload<ExtArgs> | null
     logoFor: Prisma.$BusinessPayload<ExtArgs> | null
@@ -5718,6 +6176,7 @@ export type $MediaAssetPayload<ExtArgs extends runtime.Types.Extensions.Internal
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     businessId: string
+    supportRequestId: string | null
     uploadedById: string | null
     provider: string
     deliveryType: string
@@ -6144,6 +6603,7 @@ readonly fields: MediaAssetFieldRefs;
  */
 export interface Prisma__MediaAssetClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  supportRequest<T extends Prisma.MediaAsset$supportRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$supportRequestArgs<ExtArgs>>): Prisma.Prisma__SupportRequestClient<runtime.Types.Result.GetResult<Prisma.$SupportRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   uploadedBy<T extends Prisma.MediaAsset$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   logoFor<T extends Prisma.MediaAsset$logoForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$logoForArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -6192,6 +6652,7 @@ export interface Prisma__MediaAssetClient<T, Null = never, ExtArgs extends runti
 export interface MediaAssetFieldRefs {
   readonly id: Prisma.FieldRef<"MediaAsset", 'String'>
   readonly businessId: Prisma.FieldRef<"MediaAsset", 'String'>
+  readonly supportRequestId: Prisma.FieldRef<"MediaAsset", 'String'>
   readonly uploadedById: Prisma.FieldRef<"MediaAsset", 'String'>
   readonly provider: Prisma.FieldRef<"MediaAsset", 'String'>
   readonly deliveryType: Prisma.FieldRef<"MediaAsset", 'String'>
@@ -6622,6 +7083,25 @@ export type MediaAssetDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many MediaAssets to delete.
    */
   limit?: number
+}
+
+/**
+ * MediaAsset.supportRequest
+ */
+export type MediaAsset$supportRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportRequest
+   */
+  select?: Prisma.SupportRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportRequest
+   */
+  omit?: Prisma.SupportRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportRequestInclude<ExtArgs> | null
+  where?: Prisma.SupportRequestWhereInput
 }
 
 /**

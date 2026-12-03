@@ -55,7 +55,7 @@ async function bootstrap() {
       "X-Messaging-Worker-Secret",
       "X-Reminder-Scheduler-Secret",
     ],
-    exposedHeaders: ["X-Request-Id"],
+    exposedHeaders: ["X-Request-Id", "Retry-After"],
     credentials: true,
   });
   app.useGlobalPipes(

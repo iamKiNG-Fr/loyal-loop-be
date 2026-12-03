@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   type OnModuleInit,
   ServiceUnavailableException,
@@ -409,6 +410,13 @@ export class TwilioWhatsAppProvider
       },
     );
     const result = (await response.json().catch(() => ({}))) as TwilioResponse;
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get("retry-after"));
+      throw new HttpException({
+        message: "WhatsApp needs a little time before you try again.",
+        retryAfterSeconds: Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60,
+      }, 429);
+    }
     if (!response.ok) {
       throw new ServiceUnavailableException(
         result.message || "Twilio Verify WhatsApp request failed",

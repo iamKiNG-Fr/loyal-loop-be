@@ -13,6 +13,7 @@ type NestErrorBody = {
   error?: string;
   message?: string | string[];
   statusCode?: number;
+  retryAfterSeconds?: number;
 };
 
 @Catch()
@@ -52,6 +53,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
       );
     }
 
+    if (status === 429 && normalized?.retryAfterSeconds) {
+      response.setHeader("Retry-After", normalized.retryAfterSeconds);
+    }
     response.status(status).json({
       success: false,
       message:

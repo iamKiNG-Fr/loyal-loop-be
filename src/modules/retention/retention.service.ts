@@ -109,7 +109,7 @@ export class RetentionService {
   }
 
   private async sensitiveAssetIds(cutoff: Date, take: number) {
-    const [proofs, deliveries] = await Promise.all([
+    const [proofs, deliveries, unusedFeedbackImages] = await Promise.all([
       this.prisma.paymentProof.findMany({
         where: {
           reviewedAt: { lte: cutoff },
@@ -130,10 +130,16 @@ export class RetentionService {
         select: { handoffAssetId: true },
         take,
       }),
+      this.prisma.mediaAsset.findMany({
+        where: { purpose: 'FEEDBACK_IMAGE', supportRequestId: null, status: 'ACTIVE', createdAt: { lte: cutoff } },
+        select: { id: true },
+        take,
+      }),
     ]);
     return [...new Set([
       ...proofs.map((proof) => proof.assetId),
       ...deliveries.map((delivery) => delivery.handoffAssetId).filter((id): id is string => Boolean(id)),
+      ...unusedFeedbackImages.map(image => image.id),
     ])].slice(0, take);
   }
 
