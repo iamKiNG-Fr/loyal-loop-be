@@ -288,6 +288,9 @@ export class ReceiptsService {
       status: receipt.status,
       sale: {
         currency: receipt.sale.currency,
+        subtotal: receipt.sale.subtotal,
+        deliveryFee: receipt.sale.deliveryFee,
+        amountPaid: receipt.sale.amountPaid,
         items: receipt.sale.items.map((item) => ({ name: item.name, quantity: item.quantity, total: item.total })),
         paymentStatus: receipt.sale.paymentStatus,
         total: receipt.sale.total,

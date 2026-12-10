@@ -266,7 +266,7 @@ describe("ShopsService.getPublicShop", () => {
     });
   });
 
-  it("keeps a locked shop identifiable without exposing its catalogue", async () => {
+  it.each(["CLOSED", "SETTING_UP"])("keeps a %s shop identifiable when trust stats are unavailable", async (storeStatus) => {
     const service = new ShopsService(
       {
         business: { findFirst: vi.fn().mockResolvedValue({
@@ -283,12 +283,12 @@ describe("ShopsService.getPublicShop", () => {
           showcases: [{ id: "showcase-1" }],
           slug: "locked-shop",
           storefrontStories: [{ id: "story-1" }],
-          storeStatus: "CLOSED",
+          storeStatus,
         }) },
       } as never,
       {} as never,
       {} as never,
-      { summary: vi.fn().mockResolvedValue({ level: 1 }) } as never,
+      { summary: vi.fn().mockRejectedValue(new Error("Stats unavailable")) } as never,
       {} as never,
       {
         reconcileScheduledLaunch: vi.fn().mockResolvedValue(false),
@@ -299,7 +299,8 @@ describe("ShopsService.getPublicShop", () => {
     );
 
     await expect(service.getPublicShop("locked-shop")).resolves.toMatchObject({
-      business: { name: "Locked Shop", storeStatus: "CLOSED" },
+      business: { name: "Locked Shop", storeStatus },
+      trust: null,
       canRequest: false,
       catalog: { total: 0, totalPages: 0 },
       featuredStories: [],

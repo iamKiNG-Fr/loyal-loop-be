@@ -118,7 +118,27 @@ export class OwnerPledgeDto {
   signature!: string;
 }
 
+class DeliveryRateDto {
+  @IsIn(["area", "state"])
+  kind!: "area" | "state";
+
+  @IsString()
+  @Length(1, 120)
+  location!: string;
+
+  @IsString()
+  @Matches(/^\d{1,10}(?:\.\d{1,2})?$/)
+  fee!: string;
+}
+
 export class UpdateBusinessPreferencesDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(60)
+  @ValidateNested({ each: true })
+  @Type(() => DeliveryRateDto)
+  deliveryRates?: DeliveryRateDto[];
+
   @IsOptional()
   @IsString()
   @Length(0, 2000)

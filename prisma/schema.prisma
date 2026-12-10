@@ -1167,6 +1167,7 @@ model BusinessPreferences {
   allowedPaymentMethods        PaymentMethod[]     @default([BANK_TRANSFER, PAY_ON_DELIVERY, CASH])
   defaultPaymentMethod         PaymentMethod?
   allowedFulfillmentMethods    FulfillmentType[]   @default([DELIVERY, PICKUP])
+  deliveryRates                Json                @default("[]")
   deliveryAreas                String[]            @default([])
   deliveryStates               String[]            @default([])
   deliveryCountries            String[]            @default(["NG"])
@@ -2011,6 +2012,7 @@ model OrderRequest {
   deliveryCountryCode         String?
   deliveryAdministrativeArea1 String?
   deliveryLocality            String?
+  quotedDeliveryFee           Decimal?                    @db.Decimal(12, 2)
   deliveryEligibility         DeliveryEligibilityStatus   @default(NOT_APPLICABLE)
   deliveryNotes               String?
   isGift                      Boolean                     @default(false)

@@ -2,6 +2,7 @@ import { OPTIONAL_RECIPIENT_PHONE_PATTERN, RECIPIENT_PHONE_MESSAGE } from "../..
 import { Type } from "class-transformer";
 import {
   ArrayMaxSize,
+  ValidateNested,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -109,7 +110,30 @@ export class MergeDeviceCartDto {
   deviceKey!: string;
 }
 
+class ReviewedDeliveryFeeDto {
+  @IsString()
+  @Length(1, 120)
+  businessId!: string;
+
+  @IsString()
+  @Matches(/^\d{1,10}(?:\.\d{1,2})?$/)
+  fee!: string;
+}
+
 export class SubmitCartDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => ReviewedDeliveryFeeDto)
+  reviewedDeliveryFees?: ReviewedDeliveryFeeDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @Matches(/^[a-f0-9]{64}$/, { each: true })
+  acceptedRentalTerms?: string[];
+
   @IsString()
   @Length(12, 120)
   idempotencyKey!: string;

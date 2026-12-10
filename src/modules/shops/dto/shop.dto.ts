@@ -64,6 +64,10 @@ export class PublicShopCatalogDto {
 
 export class PublicRequestItemDto {
   @IsOptional()
+  @Matches(/^[a-f0-9]{64}$/)
+  acceptedRentalTerms?: string;
+
+  @IsOptional()
   @IsDateString()
   rentalStartAt?: string;
 

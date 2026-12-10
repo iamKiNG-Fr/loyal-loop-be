@@ -84,6 +84,26 @@ export function assessDeliveryCoverage(input: DeliveryCoverageInput): DeliveryCo
   return { administrativeArea1: state, status: "ELIGIBLE" };
 }
 
+export function quoteDeliveryFee(
+  fulfillment: string,
+  preferences: (DeliveryCoverageInput & { deliveryRates?: unknown }) | null | undefined,
+  address: (DeliveryCoverageInput & { locality?: string | null }) | null | undefined,
+): string | undefined {
+  if (fulfillment !== "DELIVERY" || !address || !Array.isArray(preferences?.deliveryRates)) return;
+  const coverage = assessDeliveryCoverage({ ...preferences, ...address });
+  if (coverage.status !== "ELIGIBLE") return;
+  const text = ` ${normalizeLocation(address.address ?? "")} `;
+  const locality = normalizeLocation(address.locality ?? "");
+  const rates = preferences.deliveryRates.filter(rate => rate && typeof rate.location === "string" && typeof rate.fee === "string");
+  const areas = rates.filter(rate => rate.kind === "area" && preferences.deliveryAreas?.includes(rate.location))
+    .sort((a, b) => b.location.length - a.location.length);
+  const area = areas.find(rate => normalizeLocation(rate.location) === locality)
+    ?? areas.find(rate => text.includes(` ${normalizeLocation(rate.location)} `));
+  const state = rates.find(rate => rate.kind === "state" && preferences.deliveryStates?.includes(rate.location)
+    && coverage.administrativeArea1 === rate.location);
+  return area?.fee ?? state?.fee;
+}
+
 export function canonicalNigerianState(value?: string | null) {
   const normalized = normalizeLocation(value ?? "");
   if (!normalized) return undefined;

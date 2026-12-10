@@ -21,6 +21,58 @@ describe("CartsService", () => {
     expect(result.items[0].rentalError).toBe("Rental availability could not be checked. Please try again.");
     expect(JSON.stringify(result)).not.toContain("internal_name");
   });
+  it("requires the same rental policy and dates the shopper reviewed before creating a request", async () => {
+    const prisma = basePrisma();
+    const business = { id: "shop", name: "Rental Shop", storeStatus: "OPEN", platformStatus: "ACTIVE",
+      preferences: { allowedPaymentMethods: ["CASH"], allowedFulfillmentMethods: ["PICKUP"], rentalPolicy: "Return to our shop." } };
+    const item = { id: "line", productId: "chair", businessId: "shop", business, quantity: 1, priceSnapshot: "100", stockSnapshot: 2,
+      rentalStartAt: new Date("2099-01-01T10:00:00Z"), rentalEndAt: new Date("2099-01-02T10:00:00Z"),
+      product: { id: "chair", attributes: { rentalUnit: "DAY" }, price: "100", images: [], stockCount: 2, status: "ACTIVE", visibility: "PUBLIC" } };
+    prisma.customerCart.findUniqueOrThrow.mockResolvedValue({ id: "cart", groups: [{ business, businessId: "shop", fulfillment: "PICKUP", paymentPreference: "CASH" }], items: [item] });
+    prisma.saleItem = { findMany: vi.fn().mockResolvedValue([]) };
+    const create = vi.fn().mockResolvedValue({ id: "order" });
+    const tx = { orderRequest: { create }, customerCartItem: { deleteMany: vi.fn() }, customerCartGroup: { deleteMany: vi.fn() } };
+    prisma.$transaction.mockImplementation((callback: (client: typeof tx) => unknown) => callback(tx));
+    const service = new CartsService(prisma as never, promotions() as never, { enqueueOrderRequestStatus: vi.fn().mockResolvedValue(null) } as never);
+    const submit = (acceptedRentalTerms?: string[]) => service.submit(auth, { idempotencyKey: "sample-request", confirmedChanges: true, acceptedRentalTerms });
+    const key = async () => (await service.accountCart(auth)).items[0]!.rentalTermsKey!;
+    const original = await key();
+    expect((await submit()).results[0]).toMatchObject({ ok: false, error: expect.stringContaining("rental policy") });
+    business.preferences.rentalPolicy = "Bring the item to our new address.";
+    expect((await submit([original])).results[0]).toMatchObject({ ok: false });
+    expect(create).not.toHaveBeenCalled();
+    expect((await submit([await key()])).results[0]).toMatchObject({ ok: true });
+    expect(create.mock.calls[0]![0].data.items.create[0].rental).toMatchObject({ policy: business.preferences.rentalPolicy, acceptedAt: expect.any(String) });
+  });
+
+  it("refreshes a changed delivery quote before sending and saves the reviewed fee", async () => {
+    const prisma = basePrisma();
+    const rate = { kind: "state", location: "Lagos", fee: "1500.00" };
+    const address = { id: "home", administrativeArea1: "Lagos", address: "Lagos" };
+    const business = { id: "shop", name: "Shop", storeStatus: "OPEN", platformStatus: "ACTIVE",
+      preferences: { deliveryRates: [rate], deliveryStates: ["Lagos"], allowedPaymentMethods: ["CASH"], allowedFulfillmentMethods: ["DELIVERY"] } };
+    const item = { id: "line", productId: "shirt", businessId: "shop", business, quantity: 1, priceSnapshot: "100", stockSnapshot: 2,
+      product: { id: "shirt", price: "100", images: [], stockCount: 2, status: "ACTIVE", visibility: "PUBLIC" } };
+    prisma.customerCart.findUniqueOrThrow.mockResolvedValue({ id: "cart", items: [item], groups: [{
+      business, businessId: "shop", fulfillment: "DELIVERY", paymentPreference: "CASH", customerAddress: address, customerAddressId: address.id,
+    }] });
+    prisma.customerAddress = { findFirst: vi.fn().mockResolvedValue(address) };
+    const create = vi.fn().mockResolvedValue({ id: "order" });
+    const tx = { orderRequest: { create }, customerCartItem: { deleteMany: vi.fn() }, customerCartGroup: { deleteMany: vi.fn() } };
+    prisma.$transaction.mockImplementation((callback: (client: typeof tx) => unknown) => callback(tx));
+    const offers = promotions();
+    offers.quote.mockResolvedValue({ unitPrice: { mul: () => 100 } });
+    const service = new CartsService(prisma as never, offers as never, { enqueueOrderRequestStatus: vi.fn().mockResolvedValue(null) } as never);
+    const submit = (fee: string) => service.submit(auth, { idempotencyKey: "delivery-test", confirmedChanges: true, reviewedDeliveryFees: [{ businessId: "shop", fee }] });
+    expect((await service.accountCart(auth)).groups[0]!.quotedDeliveryFee).toBe("1500.00");
+    rate.fee = "1800.00";
+    const changed = await submit("1500.00");
+    expect(changed.results[0]).toMatchObject({ ok: false, error: expect.stringContaining("delivery pricing") });
+    expect(create).not.toHaveBeenCalled();
+    expect((await submit(changed.cart.groups[0]!.quotedDeliveryFee!)).results[0]).toMatchObject({ ok: true });
+    expect(create.mock.calls[0]![0].data.quotedDeliveryFee).toBe("1800.00");
+  });
+
   it("accepts made-to-order quantities while retaining the normal per-item cap", async () => {
     const prisma = basePrisma();
     prisma.product.findFirst.mockResolvedValue({

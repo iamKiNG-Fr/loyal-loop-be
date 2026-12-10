@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
   assessDeliveryCoverage,
+  quoteDeliveryFee,
   canonicalNigerianState,
   customerFulfillmentMethods,
 } from "./delivery-eligibility";
 
 describe("delivery eligibility", () => {
+  it("quotes the selected address, preferring local rates including free delivery", () => {
+    const prefs = { deliveryStates: ["Lagos"], deliveryAreas: ["Ikeja"], deliveryRates: [
+      { kind: "state", location: "Lagos", fee: "3000.50" },
+      { kind: "area", location: "Ikeja", fee: "0.00" },
+    ] };
+    const address = { administrativeArea1: "Lagos State", countryCode: "NG", locality: "Ikeja" };
+    expect(quoteDeliveryFee("DELIVERY", prefs, address)).toBe("0.00");
+    expect(quoteDeliveryFee("DELIVERY", prefs, { address: "12 Market Street, Ikeja, Lagos" })).toBe("0.00");
+    expect(quoteDeliveryFee("DELIVERY", prefs, { ...address, locality: "Lekki" })).toBe("3000.50");
+    expect(quoteDeliveryFee("DELIVERY", prefs, { ...address, administrativeArea1: "Ogun" })).toBeUndefined();
+    expect(quoteDeliveryFee("DELIVERY", {}, address)).toBeUndefined();
+    expect(quoteDeliveryFee("PICKUP", prefs, address)).toBeUndefined();
+  });
+
   it("matches structured Google address state data against the shop's Nigerian states", () => {
     expect(assessDeliveryCoverage({
       administrativeArea1: "Lagos State",

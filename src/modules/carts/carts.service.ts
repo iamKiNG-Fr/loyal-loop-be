@@ -1,4 +1,4 @@
-import { quoteRental, rentalUnit, rentalPeriod, rentalAvailability } from "../../common/rental";
+import { rentalTermsKey, quoteRental, rentalUnit, rentalPeriod, rentalAvailability } from "../../common/rental";
 import { validateGiftRecipient } from "../../common/gift-recipient";
 import {
   BadRequestException,
@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { createOpaqueToken, createReference } from "../../common/crypto.util";
-import { assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
+import { quoteDeliveryFee, assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
 import type { CustomerAuthContext } from "../../common/request-context";
 import { Prisma } from "../../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -338,6 +338,11 @@ export class CartsService {
             : group.business.preferences?.deliveryAreas ?? [];
           throw new BadRequestException(`${group.business.name} currently delivers to ${areas.join(", ")}`);
         }
+        const quotedDeliveryFee = quoteDeliveryFee(group.fulfillment, group.business.preferences, address);
+        const reviewed = dto.reviewedDeliveryFees?.find(entry => entry.businessId === group.businessId);
+        if (dto.reviewedDeliveryFees && reviewed?.fee !== quotedDeliveryFee) {
+          throw new BadRequestException(`${group.business.name} updated delivery pricing. Check the latest total and send again.`);
+        }
         if (group.isGift && (group.fulfillment !== "DELIVERY" || !group.recipientName?.trim() || !group.recipientPhone?.trim())) {
           throw new BadRequestException("Gift delivery needs the recipient name and phone");
         }
@@ -355,6 +360,9 @@ export class CartsService {
           for (const item of groupItems) {
             const unit = rentalUnit(item.product.attributes);
             const rental = unit ? quoteRental(unit, item.product.price, item.rentalStartAt, item.rentalEndAt, group.business.preferences ?? {}) : undefined;
+            if (rental && !dto.acceptedRentalTerms?.includes(rentalTermsKey(item.productId, item.quantity, rental))) {
+              throw new BadRequestException("Review and agree to the current rental policy before sending.");
+            }
             const quote = rental
               ? { unitPrice: new Prisma.Decimal(rental.unitPrice), originalUnitPrice: new Prisma.Decimal(rental.unitPrice), promotionId: undefined, promotionSnapshot: undefined }
               : await this.promotions.quote(tx, { businessId: group.business.id, customerKey, productId: item.productId, quantity: item.quantity, variantId: item.variantId });
@@ -388,6 +396,7 @@ export class CartsService {
                 ? group.pickupMethod ?? "CUSTOMER_PICKUP"
                 : undefined,
               customerAddressId: address?.id,
+              quotedDeliveryFee,
               deliveryAddress: address?.address,
               deliveryPlaceId: address?.googlePlaceId,
               deliveryLatitude: address?.latitude,
@@ -408,7 +417,7 @@ export class CartsService {
                   const bundleUnitPrice = bundlePrices.get(item.productId);
                   const unitPrice = bundleUnitPrice ?? quote.unitPrice;
                   return ({
-                  rental,
+                  rental: rental ? { ...rental, acceptedAt: new Date().toISOString() } : undefined,
                   productId: item.productId,
                   variantId: item.variantId,
                   variantName: item.variant?.name,
@@ -653,6 +662,7 @@ async function cartPayload(cart: CartWithItems, db: Prisma.TransactionClient) {
       ...item,
       available,
       rental,
+      rentalTermsKey: rental ? rentalTermsKey(item.productId, item.quantity, rental) : undefined,
       rentalUnit: unit,
       rentalRate: unit ? item.product.price.toString() : null,
       rentalError,
@@ -667,6 +677,7 @@ async function cartPayload(cart: CartWithItems, db: Prisma.TransactionClient) {
   const groups = cart.groups
     .map((group) => ({
       ...group,
+      quotedDeliveryFee: quoteDeliveryFee(group.fulfillment, group.business.preferences, group.customerAddress),
       items: items.filter((item) => item.businessId === group.businessId),
     }))
     .filter((group) => group.items.length > 0);

@@ -595,6 +595,7 @@ export class BusinessesService {
       allowedFulfillmentMethods: dto.allowedFulfillmentMethods
         ? [...new Set(dto.allowedFulfillmentMethods)]
         : undefined,
+      deliveryRates: dto.deliveryRates?.map(({ kind, location, fee }) => ({ kind, location: location.trim(), fee })),
       deliveryAreas: dto.deliveryAreas
         ? [...new Set(dto.deliveryAreas.map((item) => item.trim()).filter(Boolean))].slice(0, 20)
         : undefined,

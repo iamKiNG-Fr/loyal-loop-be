@@ -140,6 +140,7 @@ export type BusinessPreferencesCountAggregateOutputType = {
   allowedPaymentMethods: number
   defaultPaymentMethod: number
   allowedFulfillmentMethods: number
+  deliveryRates: number
   deliveryAreas: number
   deliveryStates: number
   deliveryCountries: number
@@ -291,6 +292,7 @@ export type BusinessPreferencesCountAggregateInputType = {
   allowedPaymentMethods?: true
   defaultPaymentMethod?: true
   allowedFulfillmentMethods?: true
+  deliveryRates?: true
   deliveryAreas?: true
   deliveryStates?: true
   deliveryCountries?: true
@@ -431,6 +433,7 @@ export type BusinessPreferencesGroupByOutputType = {
   allowedPaymentMethods: $Enums.PaymentMethod[]
   defaultPaymentMethod: $Enums.PaymentMethod | null
   allowedFulfillmentMethods: $Enums.FulfillmentType[]
+  deliveryRates: runtime.JsonValue
   deliveryAreas: string[]
   deliveryStates: string[]
   deliveryCountries: string[]
@@ -507,6 +510,7 @@ export type BusinessPreferencesWhereInput = {
   allowedPaymentMethods?: Prisma.EnumPaymentMethodNullableListFilter<"BusinessPreferences">
   defaultPaymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"BusinessPreferences"> | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.EnumFulfillmentTypeNullableListFilter<"BusinessPreferences">
+  deliveryRates?: Prisma.JsonFilter<"BusinessPreferences">
   deliveryAreas?: Prisma.StringNullableListFilter<"BusinessPreferences">
   deliveryStates?: Prisma.StringNullableListFilter<"BusinessPreferences">
   deliveryCountries?: Prisma.StringNullableListFilter<"BusinessPreferences">
@@ -561,6 +565,7 @@ export type BusinessPreferencesOrderByWithRelationInput = {
   allowedPaymentMethods?: Prisma.SortOrder
   defaultPaymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   allowedFulfillmentMethods?: Prisma.SortOrder
+  deliveryRates?: Prisma.SortOrder
   deliveryAreas?: Prisma.SortOrder
   deliveryStates?: Prisma.SortOrder
   deliveryCountries?: Prisma.SortOrder
@@ -618,6 +623,7 @@ export type BusinessPreferencesWhereUniqueInput = Prisma.AtLeast<{
   allowedPaymentMethods?: Prisma.EnumPaymentMethodNullableListFilter<"BusinessPreferences">
   defaultPaymentMethod?: Prisma.EnumPaymentMethodNullableFilter<"BusinessPreferences"> | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.EnumFulfillmentTypeNullableListFilter<"BusinessPreferences">
+  deliveryRates?: Prisma.JsonFilter<"BusinessPreferences">
   deliveryAreas?: Prisma.StringNullableListFilter<"BusinessPreferences">
   deliveryStates?: Prisma.StringNullableListFilter<"BusinessPreferences">
   deliveryCountries?: Prisma.StringNullableListFilter<"BusinessPreferences">
@@ -672,6 +678,7 @@ export type BusinessPreferencesOrderByWithAggregationInput = {
   allowedPaymentMethods?: Prisma.SortOrder
   defaultPaymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   allowedFulfillmentMethods?: Prisma.SortOrder
+  deliveryRates?: Prisma.SortOrder
   deliveryAreas?: Prisma.SortOrder
   deliveryStates?: Prisma.SortOrder
   deliveryCountries?: Prisma.SortOrder
@@ -733,6 +740,7 @@ export type BusinessPreferencesScalarWhereWithAggregatesInput = {
   allowedPaymentMethods?: Prisma.EnumPaymentMethodNullableListFilter<"BusinessPreferences">
   defaultPaymentMethod?: Prisma.EnumPaymentMethodNullableWithAggregatesFilter<"BusinessPreferences"> | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.EnumFulfillmentTypeNullableListFilter<"BusinessPreferences">
+  deliveryRates?: Prisma.JsonWithAggregatesFilter<"BusinessPreferences">
   deliveryAreas?: Prisma.StringNullableListFilter<"BusinessPreferences">
   deliveryStates?: Prisma.StringNullableListFilter<"BusinessPreferences">
   deliveryCountries?: Prisma.StringNullableListFilter<"BusinessPreferences">
@@ -785,6 +793,7 @@ export type BusinessPreferencesCreateInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesCreateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesCreateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesCreatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesCreatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesCreatedeliveryCountriesInput | string[]
@@ -839,6 +848,7 @@ export type BusinessPreferencesUncheckedCreateInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesCreateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesCreateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesCreatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesCreatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesCreatedeliveryCountriesInput | string[]
@@ -891,6 +901,7 @@ export type BusinessPreferencesUpdateInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesUpdateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesUpdateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesUpdatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesUpdatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesUpdatedeliveryCountriesInput | string[]
@@ -945,6 +956,7 @@ export type BusinessPreferencesUncheckedUpdateInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesUpdateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesUpdateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesUpdatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesUpdatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesUpdatedeliveryCountriesInput | string[]
@@ -998,6 +1010,7 @@ export type BusinessPreferencesCreateManyInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesCreateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesCreateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesCreatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesCreatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesCreatedeliveryCountriesInput | string[]
@@ -1050,6 +1063,7 @@ export type BusinessPreferencesUpdateManyMutationInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesUpdateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesUpdateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesUpdatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesUpdatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesUpdatedeliveryCountriesInput | string[]
@@ -1103,6 +1117,7 @@ export type BusinessPreferencesUncheckedUpdateManyInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesUpdateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesUpdateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesUpdatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesUpdatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesUpdatedeliveryCountriesInput | string[]
@@ -1185,6 +1200,7 @@ export type BusinessPreferencesCountOrderByAggregateInput = {
   allowedPaymentMethods?: Prisma.SortOrder
   defaultPaymentMethod?: Prisma.SortOrder
   allowedFulfillmentMethods?: Prisma.SortOrder
+  deliveryRates?: Prisma.SortOrder
   deliveryAreas?: Prisma.SortOrder
   deliveryStates?: Prisma.SortOrder
   deliveryCountries?: Prisma.SortOrder
@@ -1500,6 +1516,7 @@ export type BusinessPreferencesCreateWithoutBusinessInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesCreateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesCreateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesCreatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesCreatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesCreatedeliveryCountriesInput | string[]
@@ -1552,6 +1569,7 @@ export type BusinessPreferencesUncheckedCreateWithoutBusinessInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesCreateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesCreateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesCreatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesCreatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesCreatedeliveryCountriesInput | string[]
@@ -1620,6 +1638,7 @@ export type BusinessPreferencesUpdateWithoutBusinessInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesUpdateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesUpdateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesUpdatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesUpdatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesUpdatedeliveryCountriesInput | string[]
@@ -1672,6 +1691,7 @@ export type BusinessPreferencesUncheckedUpdateWithoutBusinessInput = {
   allowedPaymentMethods?: Prisma.BusinessPreferencesUpdateallowedPaymentMethodsInput | $Enums.PaymentMethod[]
   defaultPaymentMethod?: Prisma.NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
   allowedFulfillmentMethods?: Prisma.BusinessPreferencesUpdateallowedFulfillmentMethodsInput | $Enums.FulfillmentType[]
+  deliveryRates?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   deliveryAreas?: Prisma.BusinessPreferencesUpdatedeliveryAreasInput | string[]
   deliveryStates?: Prisma.BusinessPreferencesUpdatedeliveryStatesInput | string[]
   deliveryCountries?: Prisma.BusinessPreferencesUpdatedeliveryCountriesInput | string[]
@@ -1727,6 +1747,7 @@ export type BusinessPreferencesSelect<ExtArgs extends runtime.Types.Extensions.I
   allowedPaymentMethods?: boolean
   defaultPaymentMethod?: boolean
   allowedFulfillmentMethods?: boolean
+  deliveryRates?: boolean
   deliveryAreas?: boolean
   deliveryStates?: boolean
   deliveryCountries?: boolean
@@ -1781,6 +1802,7 @@ export type BusinessPreferencesSelectCreateManyAndReturn<ExtArgs extends runtime
   allowedPaymentMethods?: boolean
   defaultPaymentMethod?: boolean
   allowedFulfillmentMethods?: boolean
+  deliveryRates?: boolean
   deliveryAreas?: boolean
   deliveryStates?: boolean
   deliveryCountries?: boolean
@@ -1835,6 +1857,7 @@ export type BusinessPreferencesSelectUpdateManyAndReturn<ExtArgs extends runtime
   allowedPaymentMethods?: boolean
   defaultPaymentMethod?: boolean
   allowedFulfillmentMethods?: boolean
+  deliveryRates?: boolean
   deliveryAreas?: boolean
   deliveryStates?: boolean
   deliveryCountries?: boolean
@@ -1889,6 +1912,7 @@ export type BusinessPreferencesSelectScalar = {
   allowedPaymentMethods?: boolean
   defaultPaymentMethod?: boolean
   allowedFulfillmentMethods?: boolean
+  deliveryRates?: boolean
   deliveryAreas?: boolean
   deliveryStates?: boolean
   deliveryCountries?: boolean
@@ -1924,7 +1948,7 @@ export type BusinessPreferencesSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BusinessPreferencesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"rentalPolicy" | "rentalLateUnit" | "rentalLateRate" | "businessId" | "currency" | "numberFormat" | "timezone" | "theme" | "shelfMode" | "showRecommended" | "showLatest" | "featuredCollectionIds" | "tickerItems" | "defaultPaymentStatus" | "allowedPaymentMethods" | "defaultPaymentMethod" | "allowedFulfillmentMethods" | "deliveryAreas" | "deliveryStates" | "deliveryCountries" | "collectionOrder" | "protectedPaymentEnabled" | "receiptDeliveryLine" | "receiptFooter" | "feedbackResponseTime" | "bioAnnouncement" | "bioFeaturedProductIds" | "bioHiddenSections" | "bioPreviewImage" | "notifyFollowUps" | "notifyReceiptViews" | "notifyDeliveryUpdates" | "lowStockThreshold" | "dailyDigestWhatsapp" | "dailyDigestTime" | "dailyDigestWeekdays" | "dailyDigestPhone" | "dailyDigestConsentAt" | "dailyDigestConsentVersion" | "dailyDigestPausedAt" | "lastDailyDigestAt" | "customerMemoryWhatsapp" | "customerMemoryPhone" | "customerMemoryConsentAt" | "customerMemoryConsentVersion" | "pushNotificationsEnabled" | "exportAccess" | "retentionPolicy" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPreferences"]>
+export type BusinessPreferencesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"rentalPolicy" | "rentalLateUnit" | "rentalLateRate" | "businessId" | "currency" | "numberFormat" | "timezone" | "theme" | "shelfMode" | "showRecommended" | "showLatest" | "featuredCollectionIds" | "tickerItems" | "defaultPaymentStatus" | "allowedPaymentMethods" | "defaultPaymentMethod" | "allowedFulfillmentMethods" | "deliveryRates" | "deliveryAreas" | "deliveryStates" | "deliveryCountries" | "collectionOrder" | "protectedPaymentEnabled" | "receiptDeliveryLine" | "receiptFooter" | "feedbackResponseTime" | "bioAnnouncement" | "bioFeaturedProductIds" | "bioHiddenSections" | "bioPreviewImage" | "notifyFollowUps" | "notifyReceiptViews" | "notifyDeliveryUpdates" | "lowStockThreshold" | "dailyDigestWhatsapp" | "dailyDigestTime" | "dailyDigestWeekdays" | "dailyDigestPhone" | "dailyDigestConsentAt" | "dailyDigestConsentVersion" | "dailyDigestPausedAt" | "lastDailyDigestAt" | "customerMemoryWhatsapp" | "customerMemoryPhone" | "customerMemoryConsentAt" | "customerMemoryConsentVersion" | "pushNotificationsEnabled" | "exportAccess" | "retentionPolicy" | "createdAt" | "updatedAt", ExtArgs["result"]["businessPreferences"]>
 export type BusinessPreferencesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
 }
@@ -1958,6 +1982,7 @@ export type $BusinessPreferencesPayload<ExtArgs extends runtime.Types.Extensions
     allowedPaymentMethods: $Enums.PaymentMethod[]
     defaultPaymentMethod: $Enums.PaymentMethod | null
     allowedFulfillmentMethods: $Enums.FulfillmentType[]
+    deliveryRates: runtime.JsonValue
     deliveryAreas: string[]
     deliveryStates: string[]
     deliveryCountries: string[]
@@ -2432,6 +2457,7 @@ export interface BusinessPreferencesFieldRefs {
   readonly allowedPaymentMethods: Prisma.FieldRef<"BusinessPreferences", 'PaymentMethod[]'>
   readonly defaultPaymentMethod: Prisma.FieldRef<"BusinessPreferences", 'PaymentMethod'>
   readonly allowedFulfillmentMethods: Prisma.FieldRef<"BusinessPreferences", 'FulfillmentType[]'>
+  readonly deliveryRates: Prisma.FieldRef<"BusinessPreferences", 'Json'>
   readonly deliveryAreas: Prisma.FieldRef<"BusinessPreferences", 'String[]'>
   readonly deliveryStates: Prisma.FieldRef<"BusinessPreferences", 'String[]'>
   readonly deliveryCountries: Prisma.FieldRef<"BusinessPreferences", 'String[]'>

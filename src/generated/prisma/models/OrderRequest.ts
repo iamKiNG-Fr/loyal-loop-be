@@ -29,11 +29,13 @@ export type AggregateOrderRequest = {
 export type OrderRequestAvgAggregateOutputType = {
   deliveryLatitude: number | null
   deliveryLongitude: number | null
+  quotedDeliveryFee: runtime.Decimal | null
 }
 
 export type OrderRequestSumAggregateOutputType = {
   deliveryLatitude: number | null
   deliveryLongitude: number | null
+  quotedDeliveryFee: runtime.Decimal | null
 }
 
 export type OrderRequestMinAggregateOutputType = {
@@ -61,6 +63,7 @@ export type OrderRequestMinAggregateOutputType = {
   deliveryCountryCode: string | null
   deliveryAdministrativeArea1: string | null
   deliveryLocality: string | null
+  quotedDeliveryFee: runtime.Decimal | null
   deliveryEligibility: $Enums.DeliveryEligibilityStatus | null
   deliveryNotes: string | null
   isGift: boolean | null
@@ -102,6 +105,7 @@ export type OrderRequestMaxAggregateOutputType = {
   deliveryCountryCode: string | null
   deliveryAdministrativeArea1: string | null
   deliveryLocality: string | null
+  quotedDeliveryFee: runtime.Decimal | null
   deliveryEligibility: $Enums.DeliveryEligibilityStatus | null
   deliveryNotes: string | null
   isGift: boolean | null
@@ -143,6 +147,7 @@ export type OrderRequestCountAggregateOutputType = {
   deliveryCountryCode: number
   deliveryAdministrativeArea1: number
   deliveryLocality: number
+  quotedDeliveryFee: number
   deliveryEligibility: number
   deliveryNotes: number
   isGift: number
@@ -164,11 +169,13 @@ export type OrderRequestCountAggregateOutputType = {
 export type OrderRequestAvgAggregateInputType = {
   deliveryLatitude?: true
   deliveryLongitude?: true
+  quotedDeliveryFee?: true
 }
 
 export type OrderRequestSumAggregateInputType = {
   deliveryLatitude?: true
   deliveryLongitude?: true
+  quotedDeliveryFee?: true
 }
 
 export type OrderRequestMinAggregateInputType = {
@@ -196,6 +203,7 @@ export type OrderRequestMinAggregateInputType = {
   deliveryCountryCode?: true
   deliveryAdministrativeArea1?: true
   deliveryLocality?: true
+  quotedDeliveryFee?: true
   deliveryEligibility?: true
   deliveryNotes?: true
   isGift?: true
@@ -237,6 +245,7 @@ export type OrderRequestMaxAggregateInputType = {
   deliveryCountryCode?: true
   deliveryAdministrativeArea1?: true
   deliveryLocality?: true
+  quotedDeliveryFee?: true
   deliveryEligibility?: true
   deliveryNotes?: true
   isGift?: true
@@ -278,6 +287,7 @@ export type OrderRequestCountAggregateInputType = {
   deliveryCountryCode?: true
   deliveryAdministrativeArea1?: true
   deliveryLocality?: true
+  quotedDeliveryFee?: true
   deliveryEligibility?: true
   deliveryNotes?: true
   isGift?: true
@@ -406,6 +416,7 @@ export type OrderRequestGroupByOutputType = {
   deliveryCountryCode: string | null
   deliveryAdministrativeArea1: string | null
   deliveryLocality: string | null
+  quotedDeliveryFee: runtime.Decimal | null
   deliveryEligibility: $Enums.DeliveryEligibilityStatus
   deliveryNotes: string | null
   isGift: boolean
@@ -470,6 +481,7 @@ export type OrderRequestWhereInput = {
   deliveryCountryCode?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   deliveryAdministrativeArea1?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   deliveryLocality?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
+  quotedDeliveryFee?: Prisma.DecimalNullableFilter<"OrderRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFilter<"OrderRequest"> | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   isGift?: Prisma.BoolFilter<"OrderRequest"> | boolean
@@ -525,6 +537,7 @@ export type OrderRequestOrderByWithRelationInput = {
   deliveryCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAdministrativeArea1?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryLocality?: Prisma.SortOrderInput | Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryEligibility?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   isGift?: Prisma.SortOrder
@@ -584,6 +597,7 @@ export type OrderRequestWhereUniqueInput = Prisma.AtLeast<{
   deliveryCountryCode?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   deliveryAdministrativeArea1?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   deliveryLocality?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
+  quotedDeliveryFee?: Prisma.DecimalNullableFilter<"OrderRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFilter<"OrderRequest"> | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   isGift?: Prisma.BoolFilter<"OrderRequest"> | boolean
@@ -639,6 +653,7 @@ export type OrderRequestOrderByWithAggregationInput = {
   deliveryCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryAdministrativeArea1?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryLocality?: Prisma.SortOrderInput | Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryEligibility?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   isGift?: Prisma.SortOrder
@@ -688,6 +703,7 @@ export type OrderRequestScalarWhereWithAggregatesInput = {
   deliveryCountryCode?: Prisma.StringNullableWithAggregatesFilter<"OrderRequest"> | string | null
   deliveryAdministrativeArea1?: Prisma.StringNullableWithAggregatesFilter<"OrderRequest"> | string | null
   deliveryLocality?: Prisma.StringNullableWithAggregatesFilter<"OrderRequest"> | string | null
+  quotedDeliveryFee?: Prisma.DecimalNullableWithAggregatesFilter<"OrderRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusWithAggregatesFilter<"OrderRequest"> | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.StringNullableWithAggregatesFilter<"OrderRequest"> | string | null
   isGift?: Prisma.BoolWithAggregatesFilter<"OrderRequest"> | boolean
@@ -724,6 +740,7 @@ export type OrderRequestCreateInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -779,6 +796,7 @@ export type OrderRequestUncheckedCreateInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -824,6 +842,7 @@ export type OrderRequestUpdateInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -879,6 +898,7 @@ export type OrderRequestUncheckedUpdateInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -929,6 +949,7 @@ export type OrderRequestCreateManyInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -965,6 +986,7 @@ export type OrderRequestUpdateManyMutationInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1006,6 +1028,7 @@ export type OrderRequestUncheckedUpdateManyInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1067,6 +1090,7 @@ export type OrderRequestCountOrderByAggregateInput = {
   deliveryCountryCode?: Prisma.SortOrder
   deliveryAdministrativeArea1?: Prisma.SortOrder
   deliveryLocality?: Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrder
   deliveryEligibility?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
   isGift?: Prisma.SortOrder
@@ -1086,6 +1110,7 @@ export type OrderRequestCountOrderByAggregateInput = {
 export type OrderRequestAvgOrderByAggregateInput = {
   deliveryLatitude?: Prisma.SortOrder
   deliveryLongitude?: Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrder
 }
 
 export type OrderRequestMaxOrderByAggregateInput = {
@@ -1113,6 +1138,7 @@ export type OrderRequestMaxOrderByAggregateInput = {
   deliveryCountryCode?: Prisma.SortOrder
   deliveryAdministrativeArea1?: Prisma.SortOrder
   deliveryLocality?: Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrder
   deliveryEligibility?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
   isGift?: Prisma.SortOrder
@@ -1154,6 +1180,7 @@ export type OrderRequestMinOrderByAggregateInput = {
   deliveryCountryCode?: Prisma.SortOrder
   deliveryAdministrativeArea1?: Prisma.SortOrder
   deliveryLocality?: Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrder
   deliveryEligibility?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
   isGift?: Prisma.SortOrder
@@ -1173,6 +1200,7 @@ export type OrderRequestMinOrderByAggregateInput = {
 export type OrderRequestSumOrderByAggregateInput = {
   deliveryLatitude?: Prisma.SortOrder
   deliveryLongitude?: Prisma.SortOrder
+  quotedDeliveryFee?: Prisma.SortOrder
 }
 
 export type OrderRequestNullableScalarRelationFilter = {
@@ -1558,6 +1586,7 @@ export type OrderRequestCreateWithoutBusinessInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -1611,6 +1640,7 @@ export type OrderRequestUncheckedCreateWithoutBusinessInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -1690,6 +1720,7 @@ export type OrderRequestScalarWhereInput = {
   deliveryCountryCode?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   deliveryAdministrativeArea1?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   deliveryLocality?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
+  quotedDeliveryFee?: Prisma.DecimalNullableFilter<"OrderRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFilter<"OrderRequest"> | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.StringNullableFilter<"OrderRequest"> | string | null
   isGift?: Prisma.BoolFilter<"OrderRequest"> | boolean
@@ -1726,6 +1757,7 @@ export type OrderRequestCreateWithoutCustomerAccountInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -1779,6 +1811,7 @@ export type OrderRequestUncheckedCreateWithoutCustomerAccountInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -1850,6 +1883,7 @@ export type OrderRequestCreateWithoutCustomerInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -1903,6 +1937,7 @@ export type OrderRequestUncheckedCreateWithoutCustomerInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -1974,6 +2009,7 @@ export type OrderRequestCreateWithoutCustomerAddressInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2027,6 +2063,7 @@ export type OrderRequestUncheckedCreateWithoutCustomerAddressInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2098,6 +2135,7 @@ export type OrderRequestCreateWithoutSourceShowcaseInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2151,6 +2189,7 @@ export type OrderRequestUncheckedCreateWithoutSourceShowcaseInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2222,6 +2261,7 @@ export type OrderRequestCreateWithoutPromotionReservationsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2276,6 +2316,7 @@ export type OrderRequestUncheckedCreateWithoutPromotionReservationsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2336,6 +2377,7 @@ export type OrderRequestUpdateWithoutPromotionReservationsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2390,6 +2432,7 @@ export type OrderRequestUncheckedUpdateWithoutPromotionReservationsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2434,6 +2477,7 @@ export type OrderRequestCreateWithoutReportsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2488,6 +2532,7 @@ export type OrderRequestUncheckedCreateWithoutReportsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2548,6 +2593,7 @@ export type OrderRequestUpdateWithoutReportsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2602,6 +2648,7 @@ export type OrderRequestUncheckedUpdateWithoutReportsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2646,6 +2693,7 @@ export type OrderRequestCreateWithoutTermChangesInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2700,6 +2748,7 @@ export type OrderRequestUncheckedCreateWithoutTermChangesInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2760,6 +2809,7 @@ export type OrderRequestUpdateWithoutTermChangesInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2814,6 +2864,7 @@ export type OrderRequestUncheckedUpdateWithoutTermChangesInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2858,6 +2909,7 @@ export type OrderRequestCreateWithoutCustomerNoticesInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2912,6 +2964,7 @@ export type OrderRequestUncheckedCreateWithoutCustomerNoticesInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -2972,6 +3025,7 @@ export type OrderRequestUpdateWithoutCustomerNoticesInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3026,6 +3080,7 @@ export type OrderRequestUncheckedUpdateWithoutCustomerNoticesInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3070,6 +3125,7 @@ export type OrderRequestCreateWithoutShareTokensInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3124,6 +3180,7 @@ export type OrderRequestUncheckedCreateWithoutShareTokensInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3184,6 +3241,7 @@ export type OrderRequestUpdateWithoutShareTokensInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3238,6 +3296,7 @@ export type OrderRequestUncheckedUpdateWithoutShareTokensInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3282,6 +3341,7 @@ export type OrderRequestCreateWithoutItemsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3336,6 +3396,7 @@ export type OrderRequestUncheckedCreateWithoutItemsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3396,6 +3457,7 @@ export type OrderRequestUpdateWithoutItemsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3450,6 +3512,7 @@ export type OrderRequestUncheckedUpdateWithoutItemsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3494,6 +3557,7 @@ export type OrderRequestCreateWithoutPaymentChangesInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3548,6 +3612,7 @@ export type OrderRequestUncheckedCreateWithoutPaymentChangesInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3608,6 +3673,7 @@ export type OrderRequestUpdateWithoutPaymentChangesInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3662,6 +3728,7 @@ export type OrderRequestUncheckedUpdateWithoutPaymentChangesInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3706,6 +3773,7 @@ export type OrderRequestCreateWithoutEventsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3760,6 +3828,7 @@ export type OrderRequestUncheckedCreateWithoutEventsInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3820,6 +3889,7 @@ export type OrderRequestUpdateWithoutEventsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3874,6 +3944,7 @@ export type OrderRequestUncheckedUpdateWithoutEventsInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3918,6 +3989,7 @@ export type OrderRequestCreateWithoutConvertedSaleInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -3972,6 +4044,7 @@ export type OrderRequestUncheckedCreateWithoutConvertedSaleInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -4032,6 +4105,7 @@ export type OrderRequestUpdateWithoutConvertedSaleInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4086,6 +4160,7 @@ export type OrderRequestUncheckedUpdateWithoutConvertedSaleInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4134,6 +4209,7 @@ export type OrderRequestCreateManyBusinessInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -4170,6 +4246,7 @@ export type OrderRequestUpdateWithoutBusinessInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4223,6 +4300,7 @@ export type OrderRequestUncheckedUpdateWithoutBusinessInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4272,6 +4350,7 @@ export type OrderRequestUncheckedUpdateManyWithoutBusinessInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4312,6 +4391,7 @@ export type OrderRequestCreateManyCustomerAccountInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -4348,6 +4428,7 @@ export type OrderRequestUpdateWithoutCustomerAccountInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4401,6 +4482,7 @@ export type OrderRequestUncheckedUpdateWithoutCustomerAccountInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4450,6 +4532,7 @@ export type OrderRequestUncheckedUpdateManyWithoutCustomerAccountInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4490,6 +4573,7 @@ export type OrderRequestCreateManyCustomerInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -4526,6 +4610,7 @@ export type OrderRequestUpdateWithoutCustomerInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4579,6 +4664,7 @@ export type OrderRequestUncheckedUpdateWithoutCustomerInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4628,6 +4714,7 @@ export type OrderRequestUncheckedUpdateManyWithoutCustomerInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4668,6 +4755,7 @@ export type OrderRequestCreateManyCustomerAddressInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -4704,6 +4792,7 @@ export type OrderRequestUpdateWithoutCustomerAddressInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4757,6 +4846,7 @@ export type OrderRequestUncheckedUpdateWithoutCustomerAddressInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4806,6 +4896,7 @@ export type OrderRequestUncheckedUpdateManyWithoutCustomerAddressInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4846,6 +4937,7 @@ export type OrderRequestCreateManySourceShowcaseInput = {
   deliveryCountryCode?: string | null
   deliveryAdministrativeArea1?: string | null
   deliveryLocality?: string | null
+  quotedDeliveryFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: $Enums.DeliveryEligibilityStatus
   deliveryNotes?: string | null
   isGift?: boolean
@@ -4882,6 +4974,7 @@ export type OrderRequestUpdateWithoutSourceShowcaseInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4935,6 +5028,7 @@ export type OrderRequestUncheckedUpdateWithoutSourceShowcaseInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4984,6 +5078,7 @@ export type OrderRequestUncheckedUpdateManyWithoutSourceShowcaseInput = {
   deliveryCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryAdministrativeArea1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedDeliveryFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   deliveryEligibility?: Prisma.EnumDeliveryEligibilityStatusFieldUpdateOperationsInput | $Enums.DeliveryEligibilityStatus
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isGift?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5119,6 +5214,7 @@ export type OrderRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   deliveryCountryCode?: boolean
   deliveryAdministrativeArea1?: boolean
   deliveryLocality?: boolean
+  quotedDeliveryFee?: boolean
   deliveryEligibility?: boolean
   deliveryNotes?: boolean
   isGift?: boolean
@@ -5175,6 +5271,7 @@ export type OrderRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   deliveryCountryCode?: boolean
   deliveryAdministrativeArea1?: boolean
   deliveryLocality?: boolean
+  quotedDeliveryFee?: boolean
   deliveryEligibility?: boolean
   deliveryNotes?: boolean
   isGift?: boolean
@@ -5221,6 +5318,7 @@ export type OrderRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   deliveryCountryCode?: boolean
   deliveryAdministrativeArea1?: boolean
   deliveryLocality?: boolean
+  quotedDeliveryFee?: boolean
   deliveryEligibility?: boolean
   deliveryNotes?: boolean
   isGift?: boolean
@@ -5267,6 +5365,7 @@ export type OrderRequestSelectScalar = {
   deliveryCountryCode?: boolean
   deliveryAdministrativeArea1?: boolean
   deliveryLocality?: boolean
+  quotedDeliveryFee?: boolean
   deliveryEligibility?: boolean
   deliveryNotes?: boolean
   isGift?: boolean
@@ -5283,7 +5382,7 @@ export type OrderRequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessId" | "customerAccountId" | "customerId" | "referenceCode" | "tokenHash" | "customerName" | "customerPhone" | "channel" | "fulfillment" | "agreedFulfillment" | "pickupMethod" | "customerAddressId" | "sourceShowcaseId" | "requestedPaymentMethod" | "agreedPaymentMethod" | "clientIdempotencyKey" | "deliveryAddress" | "deliveryPlaceId" | "deliveryLatitude" | "deliveryLongitude" | "deliveryCountryCode" | "deliveryAdministrativeArea1" | "deliveryLocality" | "deliveryEligibility" | "deliveryNotes" | "isGift" | "recipientName" | "recipientPhone" | "giftOccasion" | "note" | "cancellationReasonCode" | "cancellationReason" | "canceledBy" | "status" | "ownerReadAt" | "createdAt" | "updatedAt", ExtArgs["result"]["orderRequest"]>
+export type OrderRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessId" | "customerAccountId" | "customerId" | "referenceCode" | "tokenHash" | "customerName" | "customerPhone" | "channel" | "fulfillment" | "agreedFulfillment" | "pickupMethod" | "customerAddressId" | "sourceShowcaseId" | "requestedPaymentMethod" | "agreedPaymentMethod" | "clientIdempotencyKey" | "deliveryAddress" | "deliveryPlaceId" | "deliveryLatitude" | "deliveryLongitude" | "deliveryCountryCode" | "deliveryAdministrativeArea1" | "deliveryLocality" | "quotedDeliveryFee" | "deliveryEligibility" | "deliveryNotes" | "isGift" | "recipientName" | "recipientPhone" | "giftOccasion" | "note" | "cancellationReasonCode" | "cancellationReason" | "canceledBy" | "status" | "ownerReadAt" | "createdAt" | "updatedAt", ExtArgs["result"]["orderRequest"]>
 export type OrderRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   customerAccount?: boolean | Prisma.OrderRequest$customerAccountArgs<ExtArgs>
@@ -5359,6 +5458,7 @@ export type $OrderRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     deliveryCountryCode: string | null
     deliveryAdministrativeArea1: string | null
     deliveryLocality: string | null
+    quotedDeliveryFee: runtime.Decimal | null
     deliveryEligibility: $Enums.DeliveryEligibilityStatus
     deliveryNotes: string | null
     isGift: boolean
@@ -5834,6 +5934,7 @@ export interface OrderRequestFieldRefs {
   readonly deliveryCountryCode: Prisma.FieldRef<"OrderRequest", 'String'>
   readonly deliveryAdministrativeArea1: Prisma.FieldRef<"OrderRequest", 'String'>
   readonly deliveryLocality: Prisma.FieldRef<"OrderRequest", 'String'>
+  readonly quotedDeliveryFee: Prisma.FieldRef<"OrderRequest", 'Decimal'>
   readonly deliveryEligibility: Prisma.FieldRef<"OrderRequest", 'DeliveryEligibilityStatus'>
   readonly deliveryNotes: Prisma.FieldRef<"OrderRequest", 'String'>
   readonly isGift: Prisma.FieldRef<"OrderRequest", 'Boolean'>

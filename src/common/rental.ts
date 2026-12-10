@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client";
 
@@ -36,6 +37,10 @@ export function quoteRental(unit: RentalUnit, rate: Prisma.Decimal | string, sta
     lateUnit: preferences.rentalLateUnit === "HOUR" ? "HOUR" : "DAY",
     lateRate: new Prisma.Decimal(preferences.rentalLateRate ?? 0).toFixed(2),
   };
+}
+
+export function rentalTermsKey(productId: string, quantity: number, terms: RentalTerms) {
+  return createHash("sha256").update(JSON.stringify([productId, quantity, terms])).digest("hex");
 }
 
 export function readRentalTerms(value: unknown): RentalTerms | null {

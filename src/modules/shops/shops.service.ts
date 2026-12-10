@@ -1,4 +1,4 @@
-import { quoteRental, rentalUnit, rentalAvailability, rentalPeriod } from "../../common/rental";
+import { rentalTermsKey, quoteRental, rentalUnit, rentalAvailability, rentalPeriod } from "../../common/rental";
 import { isProductSoldOut } from "../../common/product-supply";
 import { validateGiftRecipient } from "../../common/gift-recipient";
 import {
@@ -15,7 +15,7 @@ import {
   hashToken,
 } from "../../common/crypto.util";
 import { customerOrderRequestTokenWhere } from "../../common/customer-order-request-token";
-import { assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
+import { quoteDeliveryFee, assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
 import type { OwnerAuthContext } from "../../common/request-context";
 import {
   Prisma,
@@ -113,7 +113,7 @@ export class ShopsService {
     const resolved = await timed("slug", () => this.businesses.resolveShopSlug(slug), timing);
     if (!resolved) throw new NotFoundException("Shop not found");
     await timed("launch", () => this.businesses.reconcileScheduledLaunch(resolved.id), timing);
-    const [business, trust] = await Promise.all([
+    const [business, trustResult] = await Promise.all([
       timed("catalog", () => this.prisma.business.findFirst({
         where: { id: resolved.id, platformStatus: "ACTIVE" },
         include: {
@@ -140,11 +140,14 @@ export class ShopsService {
           },
         },
       }), timing),
-      timed("trust", () => this.trust.summary(resolved.id, false), timing),
+      timed("trust", () => this.trust.summary(resolved.id, false), timing)
+        .then(value => ({ value }), (error: unknown) => ({ error })),
     ]);
     if (!business) throw new NotFoundException("Shop not found");
     const open = business.storeStatus === "OPEN";
     const browseable = ["OPEN", "PAUSED"].includes(business.storeStatus);
+    if (browseable && "error" in trustResult) throw trustResult.error;
+    const trust = "value" in trustResult ? trustResult.value : null;
     const productTotal = browseable ? business._count.products : 0;
     // Products the owner chose for the link-in-bio page may sit beyond the
     // first catalogue page, so they are loaded by id, in the chosen order.
@@ -419,6 +422,9 @@ export class ShopsService {
         const unit = rentalUnit(product.attributes);
         const rental = unit ? quoteRental(unit, product.price, item.rentalStartAt, item.rentalEndAt, business.preferences ?? {}) : undefined;
         if (rental) {
+          if (item.acceptedRentalTerms !== rentalTermsKey(product.id, item.quantity, rental)) {
+            throw new BadRequestException("Open your bag to review and agree to the rental policy.");
+          }
           const period = rentalPeriod(rental.startAt, rental.endAt);
           if (period.startAt <= new Date()) throw new BadRequestException("Choose a rental start time in the future");
           const available = await rentalAvailability(tx, product.id, product.stockCount ?? 0, period.startAt, period.endAt);
@@ -445,6 +451,7 @@ export class ShopsService {
           channel: dto.channel,
           requestedPaymentMethod,
           fulfillment,
+          quotedDeliveryFee: quoteDeliveryFee(fulfillment, business.preferences, { address: deliveryAddress, administrativeArea1: deliveryAdministrativeArea1, countryCode: deliveryCountryCode, locality: deliveryLocality }),
           customerAddressId: savedAddress?.id,
           sourceShowcaseId: dto.sourceShowcaseId,
           deliveryAddress,
@@ -463,7 +470,7 @@ export class ShopsService {
           note: dto.note?.trim(),
           items: {
             create: quotedItems.map(({ item, product, quote, variant, rental }) => ({
-              rental,
+              rental: rental ? { ...rental, acceptedAt: new Date().toISOString() } : undefined,
               productId: product.id,
               variantId: variant?.id,
               variantName: variant?.name,
@@ -941,7 +948,7 @@ export class ShopsService {
               sourceRequestId: request.id,
               amountPaid: dto.amountPaid,
               channel: "WEBSITE",
-              deliveryFee: dto.deliveryFee,
+              deliveryFee: confirmedFulfillment === "DELIVERY" ? dto.deliveryFee ?? request.quotedDeliveryFee?.toString() : undefined,
               fulfillment: confirmedFulfillment,
               deliveryAddress: request.deliveryAddress ?? undefined,
               deliveryPlaceId: request.deliveryPlaceId ?? undefined,
