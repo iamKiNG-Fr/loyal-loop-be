@@ -15,7 +15,7 @@ import {
   hashToken,
 } from "../../common/crypto.util";
 import { customerOrderRequestTokenWhere } from "../../common/customer-order-request-token";
-import { quoteDeliveryFee, assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
+import { noChargeForRequest, quoteDeliveryFee, assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
 import type { OwnerAuthContext } from "../../common/request-context";
 import {
   Prisma,
@@ -300,12 +300,6 @@ export class ShopsService {
     const requestedPaymentMethod = dto.requestedPaymentMethod
       ?? business.preferences?.defaultPaymentMethod
       ?? (allowedPaymentMethods.length === 1 ? allowedPaymentMethods[0] : undefined);
-    if (!requestedPaymentMethod) {
-      throw new BadRequestException("Choose how you want to pay before sending this request");
-    }
-    if (!allowedPaymentMethods.includes(requestedPaymentMethod)) {
-      throw new BadRequestException("That payment method is not accepted by this shop");
-    }
     const productIds = [...new Set(dto.items.map((item) => item.productId))];
     const products = await this.prisma.product.findMany({
       where: {
@@ -440,6 +434,16 @@ export class ShopsService {
         });
         quotedItems.push({ item, product, quote, variant, rental });
       }
+      const quotedDeliveryFee = quoteDeliveryFee(fulfillment, business.preferences, { address: deliveryAddress, administrativeArea1: deliveryAdministrativeArea1, countryCode: deliveryCountryCode, locality: deliveryLocality });
+      const noCharge = noChargeForRequest(fulfillment, quotedDeliveryFee, quotedItems.every(({ quote }) => quote.unitPrice.isZero()));
+      if (!noCharge) {
+        if (!requestedPaymentMethod) {
+          throw new BadRequestException("Choose how you want to pay before sending this request");
+        }
+        if (!allowedPaymentMethods.includes(requestedPaymentMethod)) {
+          throw new BadRequestException("That payment method is not accepted by this shop");
+        }
+      }
       const created = await tx.orderRequest.create({
         data: {
           businessId: business.id,
@@ -449,9 +453,9 @@ export class ShopsService {
           customerName,
           customerPhone,
           channel: dto.channel,
-          requestedPaymentMethod,
+          requestedPaymentMethod: noCharge ? null : requestedPaymentMethod,
           fulfillment,
-          quotedDeliveryFee: quoteDeliveryFee(fulfillment, business.preferences, { address: deliveryAddress, administrativeArea1: deliveryAdministrativeArea1, countryCode: deliveryCountryCode, locality: deliveryLocality }),
+          quotedDeliveryFee,
           customerAddressId: savedAddress?.id,
           sourceShowcaseId: dto.sourceShowcaseId,
           deliveryAddress,
@@ -902,7 +906,9 @@ export class ShopsService {
           if (dto.paymentMethod && dto.paymentMethod !== confirmedPaymentMethod) {
             throw new BadRequestException("Request a customer-approved payment change before confirming this order");
           }
-          if (!confirmedPaymentMethod) {
+          const deliveryFee = confirmedFulfillment === "DELIVERY" ? dto.deliveryFee ?? request.quotedDeliveryFee?.toString() : undefined;
+          const noCharge = noChargeForRequest(confirmedFulfillment, deliveryFee, request.items.every(item => Number(item.unitPrice) === 0));
+          if (!confirmedPaymentMethod && !noCharge) {
             throw new BadRequestException("Ask the customer to choose a payment method before confirming this order");
           }
 
@@ -948,8 +954,9 @@ export class ShopsService {
               sourceRequestId: request.id,
               amountPaid: dto.amountPaid,
               channel: "WEBSITE",
-              deliveryFee: confirmedFulfillment === "DELIVERY" ? dto.deliveryFee ?? request.quotedDeliveryFee?.toString() : undefined,
+              deliveryFee,
               fulfillment: confirmedFulfillment,
+              pickupLocationId: confirmedFulfillment === "PICKUP" ? dto.pickupLocationId : undefined,
               deliveryAddress: request.deliveryAddress ?? undefined,
               deliveryPlaceId: request.deliveryPlaceId ?? undefined,
               deliveryLatitude: request.deliveryLatitude ?? undefined,
@@ -965,7 +972,7 @@ export class ShopsService {
               paymentAccountNumber: dto.paymentAccountNumber,
               paymentBankName: dto.paymentBankName,
               paymentInstructions: dto.paymentInstructions,
-              paymentMethod: confirmedPaymentMethod,
+              paymentMethod: confirmedPaymentMethod ?? undefined,
               items: request.items.map((item) => ({
                 productId: item.productId ?? undefined,
                 variantId: item.variantId ?? undefined,

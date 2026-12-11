@@ -259,7 +259,7 @@ export class MessagingService {
   async enqueueDelivery(auth: OwnerAuthContext, deliveryId: string) {
     const delivery = await this.prisma.delivery.findFirst({
       where: { id: deliveryId, businessId: auth.businessId },
-      include: { business: true, customer: true, sale: { select: { referenceCode: true } } },
+      include: { business: true, customer: true, sale: { select: { referenceCode: true, sourceRequest: { select: { referenceCode: true } } } } },
     });
     if (!delivery || !delivery.customer.phone) throw new BadRequestException("Delivery customer needs a WhatsApp phone number");
     const generated = createOpaqueToken();
@@ -274,7 +274,7 @@ export class MessagingService {
       variables: {
         "1": delivery.customer.name,
         "2": delivery.business.name,
-        "3": delivery.sale.referenceCode,
+        "3": delivery.sale.sourceRequest?.referenceCode ?? delivery.sale.referenceCode,
         "4": deliveryStatusMessage(delivery),
         "5": `${appUrl}/delivery/${generated.token}`,
       },
@@ -955,7 +955,7 @@ function orderRequestMessage(status: string, cancellationReason: string | null) 
   if (status === "NEEDS_CHANGES") return "One quick thing: the shop needs a detail from you before confirming.";
   if (status === "ACCEPTED") return "Good news—the shop accepted your request and is checking the final details.";
   if (status === "CONVERTED") return "You’re all set—your confirmed order journey is ready ✨";
-  return "Request received. The shop is taking a look and will confirm the details before you pay.";
+  return "Request received. The shop will check stock and confirm your total and collection details.";
 }
 
 function deliveryStatusMessage(delivery: {

@@ -142,3 +142,8 @@ function normalizeLocation(value: string) {
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
+
+// A delivery that has not been quoted yet can still carry a charge.
+export function noChargeForRequest(fulfillment: string, deliveryFee: string | undefined, itemsAreFree: boolean) {
+  return itemsAreFree && (fulfillment === "PICKUP" || (fulfillment === "DELIVERY" && deliveryFee !== undefined && Number(deliveryFee) === 0));
+}

@@ -56,6 +56,7 @@ const deliveryInclude = {
   customer: { include: { contacts: true } },
   sale: {
     include: {
+      sourceRequest: { select: { referenceCode: true } },
       receipt: true,
       items: true,
       payments: true,
@@ -826,6 +827,7 @@ function sanitizePublicDelivery(delivery: Record<string, unknown>) {
         submittedAt: Date;
       }>;
       paymentStatus: string;
+      sourceRequest?: { referenceCode: string } | null;
       referenceCode: string;
       total: unknown;
     };
@@ -921,7 +923,7 @@ function sanitizePublicDelivery(delivery: Record<string, unknown>) {
         submittedAt: proof.submittedAt,
       })),
       paymentStatus: value.sale.paymentStatus,
-      referenceCode: value.sale.referenceCode,
+      referenceCode: value.sale.sourceRequest?.referenceCode ?? value.sale.referenceCode,
       total: value.sale.total,
     },
     status: value.status,

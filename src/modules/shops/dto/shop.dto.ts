@@ -247,6 +247,11 @@ export class UpdateOrderRequestStatusDto {
 
 export class ConfirmOrderRequestDto {
   @IsOptional()
+  @IsString()
+  @Length(1, 120)
+  pickupLocationId?: string;
+
+  @IsOptional()
   @IsEnum(FulfillmentType)
   fulfillment?: FulfillmentType;
 

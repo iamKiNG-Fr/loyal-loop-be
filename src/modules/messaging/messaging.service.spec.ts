@@ -148,7 +148,7 @@ describe("Commerce journey WhatsApp payloads", () => {
             courierService: "Shop delivery",
             customer: { accountId: "account-1", name: "Ada", phone: "+2348099999999" },
             id: "delivery-1",
-            sale: { referenceCode: "LL-ORDER-1" },
+            sale: { referenceCode: "LL-ORDER-1", sourceRequest: { referenceCode: "REQ-ORIGINAL" } },
             status: "IN_TRANSIT",
             updatedAt: new Date("2026-08-24T08:00:00.000Z"),
           }),
@@ -169,6 +169,7 @@ describe("Commerce journey WhatsApp payloads", () => {
     );
 
     const create = outboxUpsert.mock.calls[0]?.[0]?.create;
+    expect(create.payload["3"]).toBe("REQ-ORIGINAL");
     expect(create.payload["4"]).toBe(
       "In transit with Shop delivery. Rider: Tobi, +2348012345678. Open your order page for the private handoff code. Share it only after receiving your package.",
     );

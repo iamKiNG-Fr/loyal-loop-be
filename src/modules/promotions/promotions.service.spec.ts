@@ -5,13 +5,13 @@ import type { PrismaService } from "../prisma/prisma.service";
 import { PromotionsService } from "./promotions.service";
 
 describe("PromotionsService", () => {
-  it("calculates an eligible percentage offer while retaining the original price", async () => {
+  it.each([[20, "8000"], [100, "0"]])("calculates %i percent off while retaining the original price", async (percentage, expected) => {
     const prisma = basePrisma();
     prisma.product.findFirst.mockResolvedValue({
       businessId: "business-1",
       id: "product-1",
       price: new Prisma.Decimal(10000),
-      promotions: [{ id: "promo-1", name: "Launch offer", type: "PERCENTAGE", percentage: 20, promotionalPrice: null, startsAt: null, endsAt: null, claimLimit: 10, perCustomerLimit: 2, variantId: null }],
+      promotions: [{ id: "promo-1", name: "Launch offer", type: "PERCENTAGE", percentage, promotionalPrice: null, startsAt: null, endsAt: null, claimLimit: 10, perCustomerLimit: 2, variantId: null }],
       variants: [],
     });
     prisma.promotionReservation.aggregate.mockResolvedValue({ _sum: { quantity: 0 } });
@@ -19,7 +19,7 @@ describe("PromotionsService", () => {
       businessId: "business-1", customerKey: "account:1", productId: "product-1", quantity: 1,
     });
     expect(quote.originalUnitPrice.toString()).toBe("10000");
-    expect(quote.unitPrice.toString()).toBe("8000");
+    expect(quote.unitPrice.toString()).toBe(expected);
     expect(quote.promotionId).toBe("promo-1");
   });
 

@@ -194,38 +194,6 @@ export class SalesService {
     if (products.length !== new Set(productIds).size) {
       throw new BadRequestException("One or more products are invalid");
     }
-    const paymentMethod = dto.paymentMethod ?? "ARRANGE_SEPARATELY";
-    const paymentAccount =
-      paymentMethod === "BANK_TRANSFER"
-        ? await db.businessPaymentAccount.findFirst({
-            where: {
-              businessId: auth.businessId,
-              isActive: true,
-              id: dto.paymentAccountId,
-            },
-          })
-        : null;
-    const directBankDetails =
-      dto.paymentBankName?.trim() &&
-      dto.paymentAccountName?.trim() &&
-      dto.paymentAccountNumber?.trim()
-        ? {
-            accountName: dto.paymentAccountName.trim(),
-            accountNumber: dto.paymentAccountNumber.trim(),
-            bankCode: undefined,
-            bankName: dto.paymentBankName.trim(),
-            instructions: dto.paymentInstructions?.trim(),
-          }
-        : null;
-    if (
-      paymentMethod === "BANK_TRANSFER" &&
-      !paymentAccount &&
-      !directBankDetails
-    ) {
-      throw new BadRequestException(
-        "Add active bank details before choosing bank transfer",
-      );
-    }
     const sourceRequest = dto.sourceRequestId
       ? await db.orderRequest.findFirst({
         where: {
@@ -331,6 +299,38 @@ export class SalesService {
     if (amountPaid.greaterThan(total)) {
       throw new BadRequestException("Amount paid exceeds sale total");
     }
+    const paymentMethod = total.isZero() ? "ARRANGE_SEPARATELY" : dto.paymentMethod ?? "ARRANGE_SEPARATELY";
+    const paymentAccount =
+      paymentMethod === "BANK_TRANSFER"
+        ? await db.businessPaymentAccount.findFirst({
+            where: {
+              businessId: auth.businessId,
+              isActive: true,
+              id: dto.paymentAccountId,
+            },
+          })
+        : null;
+    const directBankDetails =
+      dto.paymentBankName?.trim() &&
+      dto.paymentAccountName?.trim() &&
+      dto.paymentAccountNumber?.trim()
+        ? {
+            accountName: dto.paymentAccountName.trim(),
+            accountNumber: dto.paymentAccountNumber.trim(),
+            bankCode: undefined,
+            bankName: dto.paymentBankName.trim(),
+            instructions: dto.paymentInstructions?.trim(),
+          }
+        : null;
+    if (
+      paymentMethod === "BANK_TRANSFER" &&
+      !paymentAccount &&
+      !directBankDetails
+    ) {
+      throw new BadRequestException(
+        "Add active bank details before choosing bank transfer",
+      );
+    }
     const paymentStatus = statusFromAmounts(amountPaid, total);
     const receiptToken = createOpaqueToken();
     const deliveryToken = createOpaqueToken();
@@ -384,7 +384,7 @@ export class SalesService {
         },
         select: { id: true },
       });
-      await tx.salePaymentInstruction.create({
+      if (!total.isZero()) await tx.salePaymentInstruction.create({
         data: {
           saleId: created.id,
           method: paymentMethod,
@@ -706,7 +706,7 @@ export function statusFromAmounts(
   amountPaid: Prisma.Decimal,
   total: Prisma.Decimal,
 ) {
-  if (amountPaid.equals(0)) return "UNPAID" as const;
   if (amountPaid.greaterThanOrEqualTo(total)) return "PAID" as const;
+  if (amountPaid.equals(0)) return "UNPAID" as const;
   return "PARTIAL" as const;
 }

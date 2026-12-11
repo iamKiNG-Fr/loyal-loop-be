@@ -21,6 +21,28 @@ function setup() {
   return { db, service, dto, product };
 }
 const auth: any = { businessId: "shop", userId: "owner" };
+describe("fully discounted pickup", () => {
+  it("starts preparation at the selected location without recording a transfer", async () => {
+    const { db, service, dto } = setup();
+    db.product.findMany.mockResolvedValue([]);
+    db.businessPickupLocation = { findFirst: vi.fn().mockResolvedValue({ id: "branch", address: "42 High Street" }) };
+    db.paymentEntry = { create: vi.fn() };
+    const result = await service.create(auth, {
+      ...dto,
+      items: [{ name: "Gift", quantity: 1, unitPrice: "0" }],
+      fulfillment: "PICKUP",
+      pickupLocationId: "branch",
+      paymentMethod: "BANK_TRANSFER",
+    });
+    expect(result.sale.paymentStatus).toBe("PAID");
+    expect(result.sale.amountPaid.toString()).toBe("0");
+    expect(db.salePaymentInstruction.create).not.toHaveBeenCalled();
+    expect(db.paymentEntry.create).not.toHaveBeenCalled();
+    expect(db.businessPickupLocation.findFirst.mock.calls[0][0].where).toEqual({ id: "branch", businessId: "shop", isActive: true });
+    expect(db.delivery.create.mock.calls[0][0].data).toMatchObject({ status: "PREPARING", pickupAddress: "42 High Street" });
+  });
+});
+
 describe("rental sale creation", () => {
   it("calculates server-side duration prices and reserves capacity without consuming sale stock", async () => {
     const { db, service, dto } = setup();

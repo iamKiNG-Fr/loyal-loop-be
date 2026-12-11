@@ -116,12 +116,7 @@ export class PromotionsService {
       && (!item.endsAt || item.endsAt > now));
     if (!promotion) return { originalUnitPrice, unitPrice: originalUnitPrice };
 
-    const [allClaims, customerClaims] = await Promise.all([
-      this.claimedQuantity(db, promotion.id, now),
-      this.claimedQuantity(db, promotion.id, now, input.customerKey),
-    ]);
-    if ((promotion.claimLimit && allClaims + input.quantity > promotion.claimLimit)
-      || customerClaims + input.quantity > promotion.perCustomerLimit) {
+    if (!await this.canClaim(db, promotion, input.quantity, input.customerKey, now)) {
       return { originalUnitPrice, unitPrice: originalUnitPrice };
     }
     const unitPrice = promotion.type === "PERCENTAGE"
@@ -151,6 +146,14 @@ export class PromotionsService {
     return db.promotionReservation.updateMany({ where: { orderRequestId, status: "RESERVED", expiresAt: { gt: new Date() } }, data: { status: "REDEEMED", redeemedAt: new Date() } });
   }
 
+  async canClaim(db: PromotionDb, promotion: { id: string; claimLimit: number | null; perCustomerLimit: number }, quantity: number, customerKey?: string, now = new Date()) {
+    const [all, customer] = await Promise.all([
+      promotion.claimLimit ? this.claimedQuantity(db, promotion.id, now) : 0,
+      customerKey ? this.claimedQuantity(db, promotion.id, now, customerKey) : 0,
+    ]);
+    return (!promotion.claimLimit || all + quantity <= promotion.claimLimit) && customer + quantity <= promotion.perCustomerLimit;
+  }
+
   private async claimedQuantity(db: PromotionDb, promotionId: string, now: Date, customerKey?: string) {
     const total = await db.promotionReservation.aggregate({
       where: { promotionId, customerKey, OR: [{ status: "REDEEMED" }, { status: "RESERVED", expiresAt: { gt: now } }] },
@@ -160,7 +163,7 @@ export class PromotionsService {
   }
 
   private validateOffer(type: string, percentage: number | undefined, promotionalPrice: string | undefined, basePrice: Prisma.Decimal) {
-    if (type === "PERCENTAGE" && !percentage) throw new BadRequestException("Enter a percentage between 1 and 90");
+    if (type === "PERCENTAGE" && !percentage) throw new BadRequestException("Enter a percentage between 1 and 100");
     if (type === "FIXED_PRICE") {
       if (!promotionalPrice) throw new BadRequestException("Enter the promotional price");
       const value = new Prisma.Decimal(promotionalPrice);

@@ -120,7 +120,23 @@ class ReviewedDeliveryFeeDto {
   fee!: string;
 }
 
+class ReviewedItemPriceDto {
+  @IsString()
+  @Length(1, 120)
+  itemId!: string;
+
+  @IsString()
+  @Matches(/^\d+(?:\.\d{1,2})?$/)
+  price!: string;
+}
+
 export class SubmitCartDto {
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ReviewedItemPriceDto)
+  reviewedItemPrices?: ReviewedItemPriceDto[];
+
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(100)

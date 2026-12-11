@@ -31,7 +31,7 @@ export class CreatePromotionDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(90)
+  @Max(100)
   percentage?: number;
 
   @IsOptional()

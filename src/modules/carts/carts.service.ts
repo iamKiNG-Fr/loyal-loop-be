@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { createOpaqueToken, createReference } from "../../common/crypto.util";
-import { quoteDeliveryFee, assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
+import { noChargeForRequest, quoteDeliveryFee, assessDeliveryCoverage, customerFulfillmentMethods } from "../../common/delivery-eligibility";
 import type { CustomerAuthContext } from "../../common/request-context";
 import { Prisma } from "../../generated/prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -282,6 +282,7 @@ export class CartsService {
       if (existing) results.push({ businessId, ok: true, request: existing, replayed: true });
     }
 
+    const reviewedPrices = new Map(dto.reviewedItemPrices?.map(line => [line.itemId, line.price]));
     for (const group of hydrated.groups.filter((entry) => selected.has(entry.business.id))) {
       const groupItems = hydrated.items.filter((item) => item.business.id === group.business.id);
       const groupKey = `${dto.idempotencyKey}:${group.business.id}`;
@@ -300,12 +301,6 @@ export class CartsService {
         }
         if (!dto.confirmedChanges && groupItems.some((item) => item.priceChanged || item.stockChanged)) {
           throw new BadRequestException("Confirm the latest price and availability before sending");
-        }
-        if (group.paymentPreference && group.business.preferences && !group.business.preferences.allowedPaymentMethods.includes(group.paymentPreference)) {
-          throw new BadRequestException("The selected payment method is no longer accepted");
-        }
-        if (!group.paymentPreference) {
-          throw new BadRequestException("Choose how you want to pay before sending this request");
         }
         if (!customerFulfillmentMethods(group.business.preferences?.allowedFulfillmentMethods).includes(group.fulfillment)) {
           throw new BadRequestException("Choose a collection method currently offered by this shop");
@@ -380,6 +375,19 @@ export class CartsService {
           const bundlePrices = group.sourceShowcase?.bundlePrice && bundleProductIds.size
             ? allocateBundlePrices(group.sourceShowcase.bundlePrice, quotedItems.filter(({ item }) => bundleProductIds.has(item.productId)))
             : new Map<string, Prisma.Decimal>();
+          for (const { item, quote } of quotedItems) {
+            if (bundlePrices.has(item.productId)) continue;
+            const reviewed = reviewedPrices.get(item.id);
+            if ((dto.reviewedItemPrices && reviewed === undefined) || !quote.unitPrice.equals(reviewed ?? item.currentPrice)) {
+              throw new BadRequestException("The item price or offer changed. Review your updated bag before sending.");
+            }
+          }
+          const itemsAreFree = quotedItems.every(({ item, quote }) => (bundlePrices.get(item.productId) ?? quote.unitPrice).isZero());
+          const noCharge = noChargeForRequest(group.fulfillment, quotedDeliveryFee, itemsAreFree);
+          if (!noCharge && !group.paymentPreference) throw new BadRequestException("Choose how you want to pay before sending this request");
+          if (!noCharge && group.paymentPreference && group.business.preferences && !group.business.preferences.allowedPaymentMethods.includes(group.paymentPreference)) {
+            throw new BadRequestException("The selected payment method is no longer accepted");
+          }
           const created = await tx.orderRequest.create({
             data: {
               businessId: group.business.id,
@@ -407,7 +415,7 @@ export class CartsService {
                deliveryEligibility: coverage.status === "OUTSIDE_AREA" ? "NEEDS_REVIEW" : coverage.status,
               deliveryNotes: address?.deliveryNotes,
               note: group.note,
-              requestedPaymentMethod: group.paymentPreference,
+              requestedPaymentMethod: noCharge ? null : group.paymentPreference,
               giftOccasion: group.isGift ? group.giftOccasion?.trim() : undefined,
               isGift: group.isGift,
               recipientName: group.isGift ? group.recipientName?.trim() : undefined,
@@ -606,7 +614,7 @@ export class CartsService {
 
   private async read(cart: { id: string }) {
     const full = await this.prisma.customerCart.findUniqueOrThrow({ where: { id: cart.id }, include: cartInclude });
-    return cartPayload(full, this.prisma);
+    return cartPayload(full, this.prisma, this.promotions);
   }
 
   private getOrCreateAccountCart(customerAccountId: string) {
@@ -634,9 +642,13 @@ export class CartsService {
   }
 }
 
-async function cartPayload(cart: CartWithItems, db: Prisma.TransactionClient) {
+async function cartPayload(cart: CartWithItems, db: Prisma.TransactionClient, promotions: PromotionsService) {
   const items = await Promise.all(cart.items.map(async (item) => {
-    const priced = displayPromotionPrice(item.product, item.variantId, item.variant?.priceOverride ?? item.product.price);
+    let priced = displayPromotionPrice(item.product, item.variantId, item.variant?.priceOverride ?? item.product.price);
+    const offer = priced.promotion;
+    if (offer && !await promotions.canClaim(db, offer, item.quantity, cart.customerAccountId ? `account:${cart.customerAccountId}` : undefined)) {
+      priced = { originalPrice: priced.originalPrice, price: priced.originalPrice, promotion: null };
+    }
     const unit = rentalUnit(item.product.attributes);
     let rental: ReturnType<typeof quoteRental> | undefined;
     let rentalError: string | null = null;
@@ -685,7 +697,7 @@ async function cartPayload(cart: CartWithItems, db: Prisma.TransactionClient) {
 }
 
 function displayPromotionPrice(
-  product: { promotions: Array<{ endsAt: Date | null; id: string; name: string; percentage: number | null; promotionalPrice: Prisma.Decimal | null; startsAt: Date | null; type: string; variantId: string | null }> },
+  product: { promotions: Array<{ endsAt: Date | null; id: string; name: string; claimLimit: number | null; perCustomerLimit: number; percentage: number | null; promotionalPrice: Prisma.Decimal | null; startsAt: Date | null; type: string; variantId: string | null }> },
   variantId: string | null | undefined,
   originalPrice: Prisma.Decimal,
 ) {
@@ -694,7 +706,7 @@ function displayPromotionPrice(
   const price = !promotion ? originalPrice : promotion.type === "PERCENTAGE"
     ? originalPrice.mul(100 - (promotion.percentage ?? 0)).div(100).toDecimalPlaces(2)
     : promotion.promotionalPrice!;
-  return { originalPrice, price, promotion: promotion ? { endsAt: promotion.endsAt, id: promotion.id, name: promotion.name, percentage: promotion.percentage, type: promotion.type } : null };
+  return { originalPrice, price, promotion: promotion ? { claimLimit: promotion.claimLimit, perCustomerLimit: promotion.perCustomerLimit, endsAt: promotion.endsAt, id: promotion.id, name: promotion.name, percentage: promotion.percentage, type: promotion.type } : null };
 }
 
 function allocateBundlePrices(
