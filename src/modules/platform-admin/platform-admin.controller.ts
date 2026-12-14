@@ -37,17 +37,45 @@ import {
   SuspendBusinessDto,
   UpdatePlatformAdminDto,
 } from "./dto/platform-admin.dto";
+import { TemplateRegistry } from "../messaging/template-registry.service";
+import { SwitchTemplateDto } from "./dto/switch-template.dto";
 import { PlatformAdminService } from "./platform-admin.service";
 
 @Controller("admin")
 @UseGuards(AdminOriginGuard, PlatformAdminGuard, PlatformRolesGuard)
 export class PlatformAdminController {
-  constructor(private readonly admin: PlatformAdminService) {}
+  constructor(private readonly admin: PlatformAdminService, private readonly templates: TemplateRegistry) {}
 
   @Get("overview")
   @PlatformRoles("SUPERADMIN", "ADMIN")
   async overview(@Query("includeDemo") includeDemo?: string) {
     return ok(await this.admin.overview(includeDemo === "true"));
+  }
+
+  @Get("whatsapp/templates")
+  @PlatformRoles("SUPERADMIN", "ADMIN")
+  async templateSettings() { return ok(await this.templates.settings()); }
+
+  @Get("whatsapp/templates/choices")
+  @PlatformRoles("SUPERADMIN", "ADMIN")
+  async templateChoices(@Query("cursor") cursor?: string) { return ok(await this.templates.choices(cursor)); }
+
+  @Get("whatsapp/templates/:event/preview/:sid")
+  @PlatformRoles("SUPERADMIN", "ADMIN")
+  async previewTemplate(@Param("event") event: string, @Param("sid") sid: string) {
+    return ok(await this.templates.preview(event, sid));
+  }
+
+  @Patch("whatsapp/templates/:event")
+  @PlatformRoles("SUPERADMIN")
+  async switchTemplate(@CurrentPlatformAdmin() auth: PlatformAuthContext, @Param("event") event: string, @Body() dto: SwitchTemplateDto) {
+    return ok(await this.templates.activate(event, dto.sid, dto.expectedSid, auth.platformAdminId));
+  }
+
+  @Get("whatsapp/activity")
+  @PlatformRoles("SUPERADMIN", "ADMIN")
+  async whatsappActivity() {
+    return ok(await this.admin.whatsappActivity());
   }
 
   @Get("businesses")

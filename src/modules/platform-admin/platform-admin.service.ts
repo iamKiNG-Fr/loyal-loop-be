@@ -56,6 +56,15 @@ export class PlatformAdminService {
     private readonly media: MediaService,
   ) {}
 
+  async whatsappActivity() {
+    const rows = await this.prisma.messageOutbox.groupBy({
+      by: ["templateKey", "status"],
+      where: { channel: "WHATSAPP", createdAt: { gte: new Date(Date.now() - 30 * 86400000) } },
+      _count: { _all: true },
+    });
+    return rows.map(row => ({ key: row.templateKey, status: row.status, count: row._count._all }));
+  }
+
   async overview(includeDemo = false) {
     const businessWhere = includeDemo ? {} : { isDemo: false };
     const [

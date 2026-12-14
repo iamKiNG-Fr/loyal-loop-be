@@ -2793,3 +2793,11 @@ model MessagingWebhookEvent {
   @@index([processedAt, createdAt])
   @@map("messaging_webhook_events")
 }
+
+model WhatsAppTemplateRoute {
+  event     String   @id
+  sid       String
+  updatedAt DateTime @updatedAt
+
+  @@map("whatsapp_template_routes")
+}

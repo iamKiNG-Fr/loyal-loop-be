@@ -475,7 +475,8 @@ export const ModelName = {
   OwnerAttentionReceipt: 'OwnerAttentionReceipt',
   OwnerPushSubscription: 'OwnerPushSubscription',
   MessageAttempt: 'MessageAttempt',
-  MessagingWebhookEvent: 'MessagingWebhookEvent'
+  MessagingWebhookEvent: 'MessagingWebhookEvent',
+  WhatsAppTemplateRoute: 'WhatsAppTemplateRoute'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -491,7 +492,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "waitlistEntry" | "foundingAccessApplication" | "foundingCohort" | "onboardingInvitation" | "foundingProgramEnrollment" | "foundingResearchInterview" | "foundingValueFeedback" | "user" | "platformAdmin" | "platformAdminSession" | "platformAdminPasskey" | "platformAdminPasskeyChallenge" | "platformAdminRecoveryCode" | "platformAdminAuditLog" | "ownerSession" | "ownerOtpChallenge" | "onboardingEmailChallenge" | "passwordRecoveryToken" | "business" | "businessSlugHistory" | "businessPickupLocation" | "businessPreferences" | "businessContact" | "businessPaymentAccount" | "businessMember" | "memberPermissionOverride" | "businessInvitation" | "mediaAsset" | "mediaModerationReview" | "customerAccount" | "customerAccountSession" | "customerOtpChallenge" | "customer" | "businessCustomerReport" | "customerContact" | "customerAddress" | "customerNote" | "customerInsightSummary" | "customerTag" | "customerTagAssignment" | "businessCategory" | "product" | "productImage" | "productVariant" | "productMedia" | "showcase" | "showcaseHotspot" | "storefrontStory" | "savedShowcase" | "shopFollow" | "wishlistItem" | "productInterest" | "customerCart" | "customerCartItem" | "customerCartGroup" | "productPromotion" | "promotionReservation" | "orderRequest" | "customerReport" | "orderRequestTermChange" | "customerOrderNotice" | "orderRequestShareToken" | "orderRequestItem" | "orderRequestPaymentChange" | "commerceEvent" | "discoveryPreference" | "discoveryTelemetry" | "sale" | "salePaymentInstruction" | "saleItem" | "paymentEntry" | "paymentProof" | "receipt" | "shortLink" | "receiptShareToken" | "delivery" | "deliveryShareToken" | "deliveryEvent" | "activityEvent" | "followUpTemplate" | "followUpSuggestion" | "customerFeedback" | "customerIssue" | "trustLedgerEntry" | "supportRequest" | "messagingConsent" | "messagingSuppression" | "messageOutbox" | "ownerAttentionReceipt" | "ownerPushSubscription" | "messageAttempt" | "messagingWebhookEvent"
+    modelProps: "waitlistEntry" | "foundingAccessApplication" | "foundingCohort" | "onboardingInvitation" | "foundingProgramEnrollment" | "foundingResearchInterview" | "foundingValueFeedback" | "user" | "platformAdmin" | "platformAdminSession" | "platformAdminPasskey" | "platformAdminPasskeyChallenge" | "platformAdminRecoveryCode" | "platformAdminAuditLog" | "ownerSession" | "ownerOtpChallenge" | "onboardingEmailChallenge" | "passwordRecoveryToken" | "business" | "businessSlugHistory" | "businessPickupLocation" | "businessPreferences" | "businessContact" | "businessPaymentAccount" | "businessMember" | "memberPermissionOverride" | "businessInvitation" | "mediaAsset" | "mediaModerationReview" | "customerAccount" | "customerAccountSession" | "customerOtpChallenge" | "customer" | "businessCustomerReport" | "customerContact" | "customerAddress" | "customerNote" | "customerInsightSummary" | "customerTag" | "customerTagAssignment" | "businessCategory" | "product" | "productImage" | "productVariant" | "productMedia" | "showcase" | "showcaseHotspot" | "storefrontStory" | "savedShowcase" | "shopFollow" | "wishlistItem" | "productInterest" | "customerCart" | "customerCartItem" | "customerCartGroup" | "productPromotion" | "promotionReservation" | "orderRequest" | "customerReport" | "orderRequestTermChange" | "customerOrderNotice" | "orderRequestShareToken" | "orderRequestItem" | "orderRequestPaymentChange" | "commerceEvent" | "discoveryPreference" | "discoveryTelemetry" | "sale" | "salePaymentInstruction" | "saleItem" | "paymentEntry" | "paymentProof" | "receipt" | "shortLink" | "receiptShareToken" | "delivery" | "deliveryShareToken" | "deliveryEvent" | "activityEvent" | "followUpTemplate" | "followUpSuggestion" | "customerFeedback" | "customerIssue" | "trustLedgerEntry" | "supportRequest" | "messagingConsent" | "messagingSuppression" | "messageOutbox" | "ownerAttentionReceipt" | "ownerPushSubscription" | "messageAttempt" | "messagingWebhookEvent" | "whatsAppTemplateRoute"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -7303,6 +7304,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WhatsAppTemplateRoute: {
+      payload: Prisma.$WhatsAppTemplateRoutePayload<ExtArgs>
+      fields: Prisma.WhatsAppTemplateRouteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WhatsAppTemplateRouteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WhatsAppTemplateRouteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>
+        }
+        findFirst: {
+          args: Prisma.WhatsAppTemplateRouteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WhatsAppTemplateRouteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>
+        }
+        findMany: {
+          args: Prisma.WhatsAppTemplateRouteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>[]
+        }
+        create: {
+          args: Prisma.WhatsAppTemplateRouteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>
+        }
+        createMany: {
+          args: Prisma.WhatsAppTemplateRouteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WhatsAppTemplateRouteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>[]
+        }
+        delete: {
+          args: Prisma.WhatsAppTemplateRouteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>
+        }
+        update: {
+          args: Prisma.WhatsAppTemplateRouteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>
+        }
+        deleteMany: {
+          args: Prisma.WhatsAppTemplateRouteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WhatsAppTemplateRouteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WhatsAppTemplateRouteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>[]
+        }
+        upsert: {
+          args: Prisma.WhatsAppTemplateRouteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsAppTemplateRoutePayload>
+        }
+        aggregate: {
+          args: Prisma.WhatsAppTemplateRouteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWhatsAppTemplateRoute>
+        }
+        groupBy: {
+          args: Prisma.WhatsAppTemplateRouteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WhatsAppTemplateRouteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WhatsAppTemplateRouteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WhatsAppTemplateRouteCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -9015,6 +9090,15 @@ export const MessagingWebhookEventScalarFieldEnum = {
 export type MessagingWebhookEventScalarFieldEnum = (typeof MessagingWebhookEventScalarFieldEnum)[keyof typeof MessagingWebhookEventScalarFieldEnum]
 
 
+export const WhatsAppTemplateRouteScalarFieldEnum = {
+  event: 'event',
+  sid: 'sid',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WhatsAppTemplateRouteScalarFieldEnum = (typeof WhatsAppTemplateRouteScalarFieldEnum)[keyof typeof WhatsAppTemplateRouteScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -10509,6 +10593,7 @@ export type GlobalOmitConfig = {
   ownerPushSubscription?: Prisma.OwnerPushSubscriptionOmit
   messageAttempt?: Prisma.MessageAttemptOmit
   messagingWebhookEvent?: Prisma.MessagingWebhookEventOmit
+  whatsAppTemplateRoute?: Prisma.WhatsAppTemplateRouteOmit
 }
 
 /* Types for Logging */

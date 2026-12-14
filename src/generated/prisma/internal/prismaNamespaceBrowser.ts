@@ -142,7 +142,8 @@ export const ModelName = {
   OwnerAttentionReceipt: 'OwnerAttentionReceipt',
   OwnerPushSubscription: 'OwnerPushSubscription',
   MessageAttempt: 'MessageAttempt',
-  MessagingWebhookEvent: 'MessagingWebhookEvent'
+  MessagingWebhookEvent: 'MessagingWebhookEvent',
+  WhatsAppTemplateRoute: 'WhatsAppTemplateRoute'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1832,6 +1833,15 @@ export const MessagingWebhookEventScalarFieldEnum = {
 } as const
 
 export type MessagingWebhookEventScalarFieldEnum = (typeof MessagingWebhookEventScalarFieldEnum)[keyof typeof MessagingWebhookEventScalarFieldEnum]
+
+
+export const WhatsAppTemplateRouteScalarFieldEnum = {
+  event: 'event',
+  sid: 'sid',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WhatsAppTemplateRouteScalarFieldEnum = (typeof WhatsAppTemplateRouteScalarFieldEnum)[keyof typeof WhatsAppTemplateRouteScalarFieldEnum]
 
 
 export const SortOrder = {

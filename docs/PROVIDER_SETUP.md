@@ -225,12 +225,11 @@ Official reference: https://www.twilio.com/docs/whatsapp/sandbox
 
 ### B. Production with Loyal Loop WhatsApp Sender
 
-Production mode retains the complete registered-sender implementation. At
-startup it requires valid-looking Account, Messaging Service, Verify Service,
-registered sender, webhook, and all three approved Content Template values.
-Missing or malformed values stop startup with environment-variable names only;
-secret or complete SID values are never printed. There is no automatic fallback
-to the Sandbox.
+Production requires the registered sender, Account SID, Messaging Service, Verify Service and webhook configuration. Messaging consent, opt-outs and the kill switch still apply when sending.
+
+Open **Admin → WhatsApp messages** to preview a message type with sample details. Pick an account template or paste its Content SID. A superadmin can switch to a WhatsApp-approved version whose variables, media and URL buttons match the event. Approval is checked again on activation. The new version applies the next time a queued message is sent. Select a previous approved version to switch back. Changes appear in the platform audit log.
+
+**Suggested wording** shows an example and the fields for Twilio. For new fixed copy, buttons or media headers, duplicate or create a template in Twilio Content Template Builder and submit it for WhatsApp approval. Choose the approved version in Loyal Loop afterward. Template selection uses existing Twilio credentials. Existing template environment values remain defaults until a dashboard version is selected. OTPs continue to use Twilio Verify.
 
 ```env
 TWILIO_WHATSAPP_MODE=production

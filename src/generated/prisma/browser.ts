@@ -477,3 +477,8 @@ export type MessageAttempt = Prisma.MessageAttemptModel
  * 
  */
 export type MessagingWebhookEvent = Prisma.MessagingWebhookEventModel
+/**
+ * Model WhatsAppTemplateRoute
+ * 
+ */
+export type WhatsAppTemplateRoute = Prisma.WhatsAppTemplateRouteModel

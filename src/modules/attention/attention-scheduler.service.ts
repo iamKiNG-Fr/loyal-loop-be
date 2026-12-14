@@ -183,6 +183,7 @@ export class AttentionSchedulerService {
         launchAt: true,
         name: true,
         business: { select: { id: true, name: true, slug: true } },
+        images: { where: { asset: { is: publicMediaAssetWhere } }, orderBy: [{ isPrimary: "desc" }, { id: "asc" }], take: 1, select: { asset: { select: { secureUrl: true } } } },
         wishlistItems: {
           where: {
             customerAccount: {
@@ -211,6 +212,7 @@ export class AttentionSchedulerService {
             phone: item.customerAccount.phone,
             productId: product.id,
             productName: product.name,
+            imageUrl: product.images?.[0]?.asset.secureUrl,
             launchAt: product.launchAt,
             url: `${appUrl}/shop/${encodeURIComponent(product.business.slug)}?product=${encodeURIComponent(product.id)}`,
           });
@@ -306,20 +308,21 @@ function localParts(date: Date, timezone: string) {
 }
 
 function digestSummary(items: Array<{ kind: string; title: string }>) {
-  const labels: Record<string, string> = {
-    ISSUE: "customer issue",
-    ORDER: "order request",
-    PAYMENT: "payment proof",
-    DELIVERY: "delivery",
-    FOLLOW_UP: "follow-up",
-    LOW_STOCK: "stock check",
-    INVENTORY: "inventory check",
+  const actions: Record<string, [string, string]> = {
+    ISSUE: ["customer issue to check", "customer issues to check"],
+    ORDER: ["order to reply to", "orders to reply to"],
+    PAYMENT: ["transfer proof to check", "transfer proofs to check"],
+    DELIVERY: ["delivery to update", "deliveries to update"],
+    FOLLOW_UP: ["customer to follow up with", "customers to follow up with"],
+    LOW_STOCK: ["item running low", "items running low"],
+    INVENTORY: ["stock check", "stock checks"],
   };
   const counts = new Map<string, number>();
   for (const item of items) counts.set(item.kind, (counts.get(item.kind) || 0) + 1);
-  const parts = [...counts.entries()].slice(0, 5).map(([kind, count]) => {
-    const label = labels[kind] || "task";
-    return `${count} ${label}${count === 1 ? "" : "s"}`;
+  if (!counts.size) return "You're all caught up.";
+  const parts = [...counts].map(([kind, count]) => {
+    const labels = actions[kind] ?? ["task to review", "tasks to review"];
+    return count + " " + labels[count === 1 ? 0 : 1];
   });
-  return `${items.length} thing${items.length === 1 ? "" : "s"} need attention: ${parts.join(" · ")}.`;
+  return "You have " + new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(parts) + ".";
 }

@@ -1,11 +1,45 @@
 import { ServiceUnavailableException } from "@nestjs/common";
 import type { ConfigService } from "@nestjs/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { TemplateRegistry } from "./template-registry.service";
 import { TwilioWhatsAppProvider } from "./twilio-whatsapp.provider";
 
 describe("TwilioWhatsAppProvider modes", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("reads approved dashboard routes on each send without template environment variables", async () => {
+    const values = Object.fromEntries(Object.entries(productionValues()).filter(([key]) => !key.endsWith("_CONTENT_SID")));
+    const fetchMock = successfulMessageFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const first = "HX" + "5".repeat(32);
+    const second = "HX" + "6".repeat(32);
+    const active = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second).mockResolvedValueOnce(first);
+    const provider = new TwilioWhatsAppProvider(config(values), { active } as unknown as TemplateRegistry);
+    provider.onModuleInit();
+    const fields = { "1": "Ada", "2": "Shop", "3": "REQ-1", "4": "Ready for pickup.", "5": "https://www.useloyalloop.com/delivery/sample" };
+    await provider.sendDeliveryUpdate("+2348012345678", fields);
+    await provider.sendDeliveryUpdate("+2348012345678", fields);
+    await provider.sendOrderUpdate("+2348012345678", fields);
+    expect(active.mock.calls).toEqual([["delivery"], ["delivery"], ["order_request"]]);
+    expect(requestBody(fetchMock, 0).get("ContentSid")).toBe(first);
+    expect(requestBody(fetchMock, 1).get("ContentSid")).toBe(second);
+    expect(JSON.parse(requestBody(fetchMock, 1).get("ContentVariables")!)["5"]).toBe("delivery/sample");
+  });
+
+  it.each([false, true])("selects the launch photo template when configured (%s)", async enabled => {
+    const fetchMock = successfulMessageFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const values = productionValues();
+    const mediaSid = "HX" + "4".repeat(32);
+    const provider = new TwilioWhatsAppProvider(config({ ...values, TWILIO_PRODUCT_LAUNCH_MEDIA_CONTENT_SID: enabled ? mediaSid : "" }));
+    const text = { "1": "Ada", "2": "Example shop", "3": "The item you saved is available." };
+    const message = { ...text, "4": "https://example.com/product.jpg" };
+    await provider.sendReminder("+2348012345678", message);
+    const body = requestBody(fetchMock);
+    expect(body.get("ContentSid")).toBe(enabled ? mediaSid : values.TWILIO_REMINDER_CONTENT_SID);
+    expect(JSON.parse(body.get("ContentVariables")!)).toEqual(enabled ? message : text);
   });
 
   it("starts in Sandbox mode without production MG, VA, or HX SIDs", () => {
@@ -185,9 +219,7 @@ describe("TwilioWhatsAppProvider modes", () => {
     expect(() => provider.onModuleInit()).toThrow(
       /missing TWILIO_VERIFY_SERVICE_SID/,
     );
-    expect(() => provider.onModuleInit()).toThrow(
-      /missing TWILIO_REMINDER_CONTENT_SID/,
-    );
+
   });
 
   it("allows any valid E.164 production recipient during the soft launch", () => {

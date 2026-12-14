@@ -5,6 +5,8 @@ import {
   type OnModuleInit,
   ServiceUnavailableException,
 } from "@nestjs/common";
+import { TemplateRegistry } from "./template-registry.service";
+import type { TemplateEvent } from "./template-catalog";
 import { ConfigService } from "@nestjs/config";
 import {
   createHmac,
@@ -39,7 +41,7 @@ type TwilioResponse = {
 export class TwilioWhatsAppProvider
   implements WhatsAppProvider, OnModuleInit
 {
-  constructor(private readonly config: ConfigService) {}
+  constructor(private readonly config: ConfigService, private readonly registry?: TemplateRegistry) {}
 
   onModuleInit() {
     this.validateRuntimeConfiguration();
@@ -114,10 +116,10 @@ export class TwilioWhatsAppProvider
         `View your order:\n${variables["5"] || ""}`,
       ].join("\n\n"));
     }
-    return this.sendProductionTemplate(phone, "delivery", variables);
+    return this.sendProductionTemplate(phone, "delivery", variables, undefined, "order_request");
   }
 
-  sendReminder(phone: string, variables: Record<string, string>) {
+  async sendReminder(phone: string, variables: Record<string, string>) {
     if (this.mode() === "sandbox") {
       return this.sendSandboxMessage(
         phone,
@@ -127,9 +129,12 @@ export class TwilioWhatsAppProvider
           `A quick reminder from ${variables["2"] || "your shop"}:`,
           variables["3"] || "You have a reminder from Loyal Loop.",
         ].join("\n\n"),
+        variables["4"],
       );
     }
-    return this.sendProductionTemplate(phone, "reminder", variables);
+    const mediaSid = variables["4"] && (this.registry ? await this.registry.active("product_launch") : this.config.get<string>("TWILIO_PRODUCT_LAUNCH_MEDIA_CONTENT_SID"));
+    if (mediaSid) return this.sendProductionTemplate(phone, "reminder", variables, mediaSid);
+    return this.sendProductionTemplate(phone, "reminder", { "1": variables["1"], "2": variables["2"], "3": variables["3"] });
   }
 
   sendFoundingAccess(phone: string, variables: Record<string, string>) {
@@ -289,10 +294,12 @@ export class TwilioWhatsAppProvider
     });
   }
 
-  private sendProductionTemplate(
+  private async sendProductionTemplate(
     phone: string,
     template: "receipt" | "delivery" | "reminder" | "founding_access" | "owner_digest" | "customer_memory",
     variables: Record<string, string>,
+    contentSid?: string,
+    event: TemplateEvent = template,
   ) {
     this.assertMessagingEnabled();
     this.assertRecipientEligible(phone);
@@ -303,6 +310,8 @@ export class TwilioWhatsAppProvider
         : template === "owner_digest"
           ? { ...variables, "4": this.templateUrlSuffix(variables["4"]) }
           : variables;
+    const selected = contentSid || (this.registry && await this.registry.active(event)) || this.contentSid(template);
+    if (!/^HX[0-9a-f]{32}$/i.test(selected)) throw new ServiceUnavailableException("Invalid WhatsApp template for this event");
     return this.sendTwilioMessage({
       From: channelAddress(
         this.config.getOrThrow<string>("TWILIO_WHATSAPP_SENDER"),
@@ -311,17 +320,17 @@ export class TwilioWhatsAppProvider
         "TWILIO_MESSAGING_SERVICE_SID",
       ),
       To: channelAddress(phone),
-      ContentSid: this.contentSid(template),
+      ContentSid: selected,
       ContentVariables: JSON.stringify(contentVariables),
       StatusCallback: this.webhookUrl(),
     });
   }
 
-  private sendProductionReceiptTemplate(phone: string, variables: Record<string, string>) {
+  private async sendProductionReceiptTemplate(phone: string, variables: Record<string, string>) {
     this.assertMessagingEnabled();
     this.assertRecipientEligible(phone);
-    const contentSid = this.config.get<string>("TWILIO_RECEIPT_MEDIA_CONTENT_SID") || this.config.get<string>("TWILIO_WHATSAPP_RECEIPT_MEDIA_CONTENT_SID");
-    if (!contentSid) throw new ServiceUnavailableException("Approved receipt media WhatsApp Content Template is not configured");
+    const contentSid = (this.registry && await this.registry.active("receipt")) || this.config.get<string>("TWILIO_RECEIPT_MEDIA_CONTENT_SID") || this.config.get<string>("TWILIO_WHATSAPP_RECEIPT_MEDIA_CONTENT_SID");
+    if (!contentSid || !/^HX[0-9a-f]{32}$/i.test(contentSid)) throw new ServiceUnavailableException("Approved receipt media WhatsApp Content Template is not configured");
     const contentVariables = {
       ...variables,
       // The approved WhatsApp card keeps the public Loyal Loop origin fixed in
@@ -584,13 +593,6 @@ export class TwilioWhatsAppProvider
     const problems = required
       .filter((key) => !this.config.get<string>(key))
       .map((key) => `missing ${key}`);
-    const receiptMediaSid = this.config.get<string>("TWILIO_RECEIPT_MEDIA_CONTENT_SID") || this.config.get<string>("TWILIO_WHATSAPP_RECEIPT_MEDIA_CONTENT_SID");
-    if (!receiptMediaSid) problems.push("missing TWILIO_RECEIPT_MEDIA_CONTENT_SID");
-    for (const template of ["delivery", "reminder", "founding_access"] as const) {
-      if (!this.optionalContentSid(template)) {
-        problems.push(`missing ${contentSidEnvironmentName(template)}`);
-      }
-    }
     const prefixChecks: Array<[string, string | undefined, RegExp]> = [
       ["TWILIO_ACCOUNT_SID", this.config.get("TWILIO_ACCOUNT_SID"), /^AC[0-9a-fA-F]{32}$/],
       ["TWILIO_MESSAGING_SERVICE_SID", this.config.get("TWILIO_MESSAGING_SERVICE_SID"), /^MG[0-9a-fA-F]{32}$/],
@@ -598,13 +600,6 @@ export class TwilioWhatsAppProvider
     ];
     for (const [key, value, pattern] of prefixChecks) {
       if (value && !pattern.test(value)) problems.push(`invalid ${key}`);
-    }
-    if (receiptMediaSid && !/^HX[0-9a-fA-F]{32}$/.test(receiptMediaSid)) problems.push("invalid TWILIO_RECEIPT_MEDIA_CONTENT_SID");
-    for (const template of ["delivery", "reminder", "founding_access"] as const) {
-      const value = this.optionalContentSid(template);
-      if (value && !/^HX[0-9a-fA-F]{32}$/.test(value)) {
-        problems.push(`invalid ${contentSidEnvironmentName(template)}`);
-      }
     }
     const webhook = this.config.get<string>("TWILIO_WHATSAPP_WEBHOOK_URL");
     if (webhook && !webhook.startsWith("https://")) {

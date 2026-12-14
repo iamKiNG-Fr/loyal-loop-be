@@ -340,7 +340,7 @@ export class MessagingService {
         "1": request.customerName,
         "2": request.business.name,
         "3": request.referenceCode,
-        "4": asSentence(`Your transfer proof was not accepted: ${rejectionReason}`),
+        "4": `${asSentence(`The shop couldn’t verify your transfer: ${rejectionReason}`)} Open your order to check the details and submit corrected proof.`,
         "5": `${appUrl}/request/${generated.token}`,
       },
       idempotencyKey: `payment-proof-rejected:${paymentProofId}`,
@@ -388,6 +388,7 @@ export class MessagingService {
     phone: string;
     productId: string;
     productName: string;
+    imageUrl?: string;
     launchAt: Date;
     url: string;
   }) {
@@ -396,11 +397,12 @@ export class MessagingService {
       customerAccountId: input.customerAccountId,
       phone: input.phone,
       purpose: "REMINDER",
-      templateKey: "reminder",
+      templateKey: "product_launch",
       variables: {
         "1": input.customerName?.trim() || "there",
         "2": input.businessName,
-        "3": `${input.productName} just dropped 🎉 Open it here: ${input.url}`,
+        "3": `${input.productName} just dropped 🎉 You saved it before launch. See the current price and availability: ${input.url}`,
+        ...(input.imageUrl ? { "4": input.imageUrl } : {}),
       },
       idempotencyKey: `product-launch:${input.productId}:${input.launchAt.getTime()}:${input.customerAccountId}`,
     });
@@ -796,7 +798,7 @@ export class MessagingService {
     if (templateKey === "order_request") {
       return this.whatsapp.sendOrderUpdate(to, variables);
     }
-    if (templateKey === "reminder") {
+    if (templateKey === "reminder" || templateKey === "product_launch") {
       return this.whatsapp.sendReminder(to, variables);
     }
     if (templateKey === "founding_access") {
@@ -952,10 +954,10 @@ function mapTwilioStatus(status: string) {
 
 function orderRequestMessage(status: string, cancellationReason: string | null) {
   if (status === "CANCELED") return asSentence(cancellationReason || "This request could not go ahead this time");
-  if (status === "NEEDS_CHANGES") return "One quick thing: the shop needs a detail from you before confirming.";
-  if (status === "ACCEPTED") return "Good news—the shop accepted your request and is checking the final details.";
-  if (status === "CONVERTED") return "You’re all set—your confirmed order journey is ready ✨";
-  return "Request received. The shop will check stock and confirm your total and collection details.";
+  if (status === "NEEDS_CHANGES") return "The shop has suggested a change. Open your request to see what changed and let them know what works for you.";
+  if (status === "ACCEPTED") return "The shop has accepted your request and is checking the final details.";
+  if (status === "CONVERTED") return "Your order is confirmed 🎉 Open it to see your total and what happens next.";
+  return "Your request is with the shop. They’ll check stock and confirm your total and how you’ll get your order.";
 }
 
 function deliveryStatusMessage(delivery: {
@@ -977,15 +979,15 @@ function deliveryStatusMessage(delivery: {
   if (delivery.status === "DELIVERED") {
     return "The rider has arrived. Confirm on your order page or share your private handoff code only after your package is safely with you.";
   }
-  if (delivery.status === "CONFIRMED") return "Received and confirmed—thank you.";
+  if (delivery.status === "CONFIRMED") return "Thanks for confirming your order arrived. Enjoy it!";
   if (delivery.status === "READY_FOR_PICKUP") return delivery.journeyMethod === "SHOP_DELIVERY"
     ? "Packed and ready for dispatch. Your order page will show the rider details when delivery starts."
     : delivery.journeyMethod === "CUSTOMER_RIDER" ? "Ready for your rider. Add their details on your order page."
       : "Ready for pickup. Open your order page for the pickup address and private handoff code.";
-  if (delivery.status === "PREPARING") return "Being prepared.";
-  if (delivery.status === "AWAITING_PAYMENT") return "Waiting for payment.";
-  if (delivery.status === "ISSUE") return "Paused because it needs attention.";
-  if (delivery.status === "CANCELED") return "Canceled.";
+  if (delivery.status === "PREPARING") return "The shop is getting your order ready. You’ll find the latest pickup or delivery details on your order page.";
+  if (delivery.status === "AWAITING_PAYMENT") return "Your items are in stock. The transfer details are on your order page. Already sent your proof? The shop will check it.";
+  if (delivery.status === "ISSUE") return "The shop needs a moment to sort something out. Open your order to see the update or get in touch.";
+  if (delivery.status === "CANCELED") return "This order was canceled. Open the order record for its payment history and contact the shop if you have questions.";
   return asSentence(delivery.status.replace(/_/g, " ").toLowerCase());
 }
 
