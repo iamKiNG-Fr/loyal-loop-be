@@ -24,6 +24,12 @@ export class CreateShortLinkDto {
 
   @IsOptional()
   @IsString()
+  @Length(1, 120)
+  @Matches(/^[a-zA-Z0-9_-]+$/)
+  showcaseId?: string;
+
+  @IsOptional()
+  @IsString()
   @Length(8, 200)
   receiptToken?: string;
 

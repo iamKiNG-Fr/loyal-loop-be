@@ -313,6 +313,7 @@ export type ShowcaseWhereInput = {
   posterAsset?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
   hotspots?: Prisma.ShowcaseHotspotListRelationFilter
   savedBy?: Prisma.SavedShowcaseListRelationFilter
+  shortLinks?: Prisma.ShortLinkListRelationFilter
   requests?: Prisma.OrderRequestListRelationFilter
   commerceEvents?: Prisma.CommerceEventListRelationFilter
   reports?: Prisma.CustomerReportListRelationFilter
@@ -342,6 +343,7 @@ export type ShowcaseOrderByWithRelationInput = {
   posterAsset?: Prisma.MediaAssetOrderByWithRelationInput
   hotspots?: Prisma.ShowcaseHotspotOrderByRelationAggregateInput
   savedBy?: Prisma.SavedShowcaseOrderByRelationAggregateInput
+  shortLinks?: Prisma.ShortLinkOrderByRelationAggregateInput
   requests?: Prisma.OrderRequestOrderByRelationAggregateInput
   commerceEvents?: Prisma.CommerceEventOrderByRelationAggregateInput
   reports?: Prisma.CustomerReportOrderByRelationAggregateInput
@@ -374,6 +376,7 @@ export type ShowcaseWhereUniqueInput = Prisma.AtLeast<{
   posterAsset?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
   hotspots?: Prisma.ShowcaseHotspotListRelationFilter
   savedBy?: Prisma.SavedShowcaseListRelationFilter
+  shortLinks?: Prisma.ShortLinkListRelationFilter
   requests?: Prisma.OrderRequestListRelationFilter
   commerceEvents?: Prisma.CommerceEventListRelationFilter
   reports?: Prisma.CustomerReportListRelationFilter
@@ -446,6 +449,7 @@ export type ShowcaseCreateInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -472,6 +476,7 @@ export type ShowcaseUncheckedCreateInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -498,6 +503,7 @@ export type ShowcaseUpdateInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -524,6 +530,7 @@ export type ShowcaseUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -914,6 +921,22 @@ export type ShowcaseUpdateOneWithoutCommerceEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ShowcaseUpdateToOneWithWhereWithoutCommerceEventsInput, Prisma.ShowcaseUpdateWithoutCommerceEventsInput>, Prisma.ShowcaseUncheckedUpdateWithoutCommerceEventsInput>
 }
 
+export type ShowcaseCreateNestedOneWithoutShortLinksInput = {
+  create?: Prisma.XOR<Prisma.ShowcaseCreateWithoutShortLinksInput, Prisma.ShowcaseUncheckedCreateWithoutShortLinksInput>
+  connectOrCreate?: Prisma.ShowcaseCreateOrConnectWithoutShortLinksInput
+  connect?: Prisma.ShowcaseWhereUniqueInput
+}
+
+export type ShowcaseUpdateOneWithoutShortLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.ShowcaseCreateWithoutShortLinksInput, Prisma.ShowcaseUncheckedCreateWithoutShortLinksInput>
+  connectOrCreate?: Prisma.ShowcaseCreateOrConnectWithoutShortLinksInput
+  upsert?: Prisma.ShowcaseUpsertWithoutShortLinksInput
+  disconnect?: Prisma.ShowcaseWhereInput | boolean
+  delete?: Prisma.ShowcaseWhereInput | boolean
+  connect?: Prisma.ShowcaseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ShowcaseUpdateToOneWithWhereWithoutShortLinksInput, Prisma.ShowcaseUpdateWithoutShortLinksInput>, Prisma.ShowcaseUncheckedUpdateWithoutShortLinksInput>
+}
+
 export type ShowcaseCreateWithoutBusinessInput = {
   id?: string
   mediaKind?: $Enums.ProductMediaKind
@@ -932,6 +955,7 @@ export type ShowcaseCreateWithoutBusinessInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -957,6 +981,7 @@ export type ShowcaseUncheckedCreateWithoutBusinessInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1030,6 +1055,7 @@ export type ShowcaseCreateWithoutAssetInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -1055,6 +1081,7 @@ export type ShowcaseUncheckedCreateWithoutAssetInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1090,6 +1117,7 @@ export type ShowcaseCreateWithoutPosterAssetInput = {
   asset: Prisma.MediaAssetCreateNestedOneWithoutShowcaseImagesInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -1115,6 +1143,7 @@ export type ShowcaseUncheckedCreateWithoutPosterAssetInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1182,6 +1211,7 @@ export type ShowcaseCreateWithoutHotspotsInput = {
   asset: Prisma.MediaAssetCreateNestedOneWithoutShowcaseImagesInput
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -1207,6 +1237,7 @@ export type ShowcaseUncheckedCreateWithoutHotspotsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1248,6 +1279,7 @@ export type ShowcaseUpdateWithoutHotspotsInput = {
   asset?: Prisma.MediaAssetUpdateOneRequiredWithoutShowcaseImagesNestedInput
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -1273,6 +1305,7 @@ export type ShowcaseUncheckedUpdateWithoutHotspotsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -1299,6 +1332,7 @@ export type ShowcaseCreateWithoutStorefrontStoriesInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -1324,6 +1358,7 @@ export type ShowcaseUncheckedCreateWithoutStorefrontStoriesInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1365,6 +1400,7 @@ export type ShowcaseUpdateWithoutStorefrontStoriesInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -1390,6 +1426,7 @@ export type ShowcaseUncheckedUpdateWithoutStorefrontStoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -1414,6 +1451,7 @@ export type ShowcaseCreateWithoutSavedByInput = {
   asset: Prisma.MediaAssetCreateNestedOneWithoutShowcaseImagesInput
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -1439,6 +1477,7 @@ export type ShowcaseUncheckedCreateWithoutSavedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1480,6 +1519,7 @@ export type ShowcaseUpdateWithoutSavedByInput = {
   asset?: Prisma.MediaAssetUpdateOneRequiredWithoutShowcaseImagesNestedInput
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -1505,6 +1545,7 @@ export type ShowcaseUncheckedUpdateWithoutSavedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -1531,6 +1572,7 @@ export type ShowcaseCreateWithoutCartGroupsInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
@@ -1556,6 +1598,7 @@ export type ShowcaseUncheckedCreateWithoutCartGroupsInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1597,6 +1640,7 @@ export type ShowcaseUpdateWithoutCartGroupsInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -1622,6 +1666,7 @@ export type ShowcaseUncheckedUpdateWithoutCartGroupsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -1647,6 +1692,7 @@ export type ShowcaseCreateWithoutRequestsInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
   storefrontStories?: Prisma.StorefrontStoryCreateNestedManyWithoutShowcaseInput
@@ -1672,6 +1718,7 @@ export type ShowcaseUncheckedCreateWithoutRequestsInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
   storefrontStories?: Prisma.StorefrontStoryUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1713,6 +1760,7 @@ export type ShowcaseUpdateWithoutRequestsInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
   storefrontStories?: Prisma.StorefrontStoryUpdateManyWithoutShowcaseNestedInput
@@ -1738,6 +1786,7 @@ export type ShowcaseUncheckedUpdateWithoutRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
   storefrontStories?: Prisma.StorefrontStoryUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -1763,6 +1812,7 @@ export type ShowcaseCreateWithoutReportsInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
   storefrontStories?: Prisma.StorefrontStoryCreateNestedManyWithoutShowcaseInput
@@ -1788,6 +1838,7 @@ export type ShowcaseUncheckedCreateWithoutReportsInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
   storefrontStories?: Prisma.StorefrontStoryUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1829,6 +1880,7 @@ export type ShowcaseUpdateWithoutReportsInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   storefrontStories?: Prisma.StorefrontStoryUpdateManyWithoutShowcaseNestedInput
@@ -1854,6 +1906,7 @@ export type ShowcaseUncheckedUpdateWithoutReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   storefrontStories?: Prisma.StorefrontStoryUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -1879,6 +1932,7 @@ export type ShowcaseCreateWithoutCommerceEventsInput = {
   posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
   hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
   reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
   storefrontStories?: Prisma.StorefrontStoryCreateNestedManyWithoutShowcaseInput
@@ -1904,6 +1958,7 @@ export type ShowcaseUncheckedCreateWithoutCommerceEventsInput = {
   updatedAt?: Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
   savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  shortLinks?: Prisma.ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput
   requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
   reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
   storefrontStories?: Prisma.StorefrontStoryUncheckedCreateNestedManyWithoutShowcaseInput
@@ -1945,6 +2000,7 @@ export type ShowcaseUpdateWithoutCommerceEventsInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
   storefrontStories?: Prisma.StorefrontStoryUpdateManyWithoutShowcaseNestedInput
@@ -1970,7 +2026,128 @@ export type ShowcaseUncheckedUpdateWithoutCommerceEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
+  reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
+  storefrontStories?: Prisma.StorefrontStoryUncheckedUpdateManyWithoutShowcaseNestedInput
+  cartGroups?: Prisma.CustomerCartGroupUncheckedUpdateManyWithoutSourceShowcaseNestedInput
+}
+
+export type ShowcaseCreateWithoutShortLinksInput = {
+  id?: string
+  mediaKind?: $Enums.ProductMediaKind
+  durationSeconds?: number | null
+  title: string
+  caption?: string | null
+  status?: $Enums.ShowcaseStatus
+  featured?: boolean
+  commerceMode?: $Enums.ShowcaseCommerceMode
+  bundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  contentRating?: $Enums.MediaContentRating
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutShowcasesInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutShowcaseImagesInput
+  posterAsset?: Prisma.MediaAssetCreateNestedOneWithoutShowcasePostersInput
+  hotspots?: Prisma.ShowcaseHotspotCreateNestedManyWithoutShowcaseInput
+  savedBy?: Prisma.SavedShowcaseCreateNestedManyWithoutShowcaseInput
+  requests?: Prisma.OrderRequestCreateNestedManyWithoutSourceShowcaseInput
+  commerceEvents?: Prisma.CommerceEventCreateNestedManyWithoutShowcaseInput
+  reports?: Prisma.CustomerReportCreateNestedManyWithoutShowcaseInput
+  storefrontStories?: Prisma.StorefrontStoryCreateNestedManyWithoutShowcaseInput
+  cartGroups?: Prisma.CustomerCartGroupCreateNestedManyWithoutSourceShowcaseInput
+}
+
+export type ShowcaseUncheckedCreateWithoutShortLinksInput = {
+  id?: string
+  businessId: string
+  assetId: string
+  posterAssetId?: string | null
+  mediaKind?: $Enums.ProductMediaKind
+  durationSeconds?: number | null
+  title: string
+  caption?: string | null
+  status?: $Enums.ShowcaseStatus
+  featured?: boolean
+  commerceMode?: $Enums.ShowcaseCommerceMode
+  bundlePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  contentRating?: $Enums.MediaContentRating
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hotspots?: Prisma.ShowcaseHotspotUncheckedCreateNestedManyWithoutShowcaseInput
+  savedBy?: Prisma.SavedShowcaseUncheckedCreateNestedManyWithoutShowcaseInput
+  requests?: Prisma.OrderRequestUncheckedCreateNestedManyWithoutSourceShowcaseInput
+  commerceEvents?: Prisma.CommerceEventUncheckedCreateNestedManyWithoutShowcaseInput
+  reports?: Prisma.CustomerReportUncheckedCreateNestedManyWithoutShowcaseInput
+  storefrontStories?: Prisma.StorefrontStoryUncheckedCreateNestedManyWithoutShowcaseInput
+  cartGroups?: Prisma.CustomerCartGroupUncheckedCreateNestedManyWithoutSourceShowcaseInput
+}
+
+export type ShowcaseCreateOrConnectWithoutShortLinksInput = {
+  where: Prisma.ShowcaseWhereUniqueInput
+  create: Prisma.XOR<Prisma.ShowcaseCreateWithoutShortLinksInput, Prisma.ShowcaseUncheckedCreateWithoutShortLinksInput>
+}
+
+export type ShowcaseUpsertWithoutShortLinksInput = {
+  update: Prisma.XOR<Prisma.ShowcaseUpdateWithoutShortLinksInput, Prisma.ShowcaseUncheckedUpdateWithoutShortLinksInput>
+  create: Prisma.XOR<Prisma.ShowcaseCreateWithoutShortLinksInput, Prisma.ShowcaseUncheckedCreateWithoutShortLinksInput>
+  where?: Prisma.ShowcaseWhereInput
+}
+
+export type ShowcaseUpdateToOneWithWhereWithoutShortLinksInput = {
+  where?: Prisma.ShowcaseWhereInput
+  data: Prisma.XOR<Prisma.ShowcaseUpdateWithoutShortLinksInput, Prisma.ShowcaseUncheckedUpdateWithoutShortLinksInput>
+}
+
+export type ShowcaseUpdateWithoutShortLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  mediaKind?: Prisma.EnumProductMediaKindFieldUpdateOperationsInput | $Enums.ProductMediaKind
+  durationSeconds?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumShowcaseStatusFieldUpdateOperationsInput | $Enums.ShowcaseStatus
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commerceMode?: Prisma.EnumShowcaseCommerceModeFieldUpdateOperationsInput | $Enums.ShowcaseCommerceMode
+  bundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  contentRating?: Prisma.EnumMediaContentRatingFieldUpdateOperationsInput | $Enums.MediaContentRating
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutShowcasesNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutShowcaseImagesNestedInput
+  posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
+  hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
+  savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
+  commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
+  reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
+  storefrontStories?: Prisma.StorefrontStoryUpdateManyWithoutShowcaseNestedInput
+  cartGroups?: Prisma.CustomerCartGroupUpdateManyWithoutSourceShowcaseNestedInput
+}
+
+export type ShowcaseUncheckedUpdateWithoutShortLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  posterAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaKind?: Prisma.EnumProductMediaKindFieldUpdateOperationsInput | $Enums.ProductMediaKind
+  durationSeconds?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumShowcaseStatusFieldUpdateOperationsInput | $Enums.ShowcaseStatus
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  commerceMode?: Prisma.EnumShowcaseCommerceModeFieldUpdateOperationsInput | $Enums.ShowcaseCommerceMode
+  bundlePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  contentRating?: Prisma.EnumMediaContentRatingFieldUpdateOperationsInput | $Enums.MediaContentRating
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
+  savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
+  commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
   storefrontStories?: Prisma.StorefrontStoryUncheckedUpdateManyWithoutShowcaseNestedInput
   cartGroups?: Prisma.CustomerCartGroupUncheckedUpdateManyWithoutSourceShowcaseNestedInput
@@ -2012,6 +2189,7 @@ export type ShowcaseUpdateWithoutBusinessInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -2037,6 +2215,7 @@ export type ShowcaseUncheckedUpdateWithoutBusinessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -2116,6 +2295,7 @@ export type ShowcaseUpdateWithoutAssetInput = {
   posterAsset?: Prisma.MediaAssetUpdateOneWithoutShowcasePostersNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -2141,6 +2321,7 @@ export type ShowcaseUncheckedUpdateWithoutAssetInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -2184,6 +2365,7 @@ export type ShowcaseUpdateWithoutPosterAssetInput = {
   asset?: Prisma.MediaAssetUpdateOneRequiredWithoutShowcaseImagesNestedInput
   hotspots?: Prisma.ShowcaseHotspotUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUpdateManyWithoutShowcaseNestedInput
@@ -2209,6 +2391,7 @@ export type ShowcaseUncheckedUpdateWithoutPosterAssetInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hotspots?: Prisma.ShowcaseHotspotUncheckedUpdateManyWithoutShowcaseNestedInput
   savedBy?: Prisma.SavedShowcaseUncheckedUpdateManyWithoutShowcaseNestedInput
+  shortLinks?: Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput
   requests?: Prisma.OrderRequestUncheckedUpdateManyWithoutSourceShowcaseNestedInput
   commerceEvents?: Prisma.CommerceEventUncheckedUpdateManyWithoutShowcaseNestedInput
   reports?: Prisma.CustomerReportUncheckedUpdateManyWithoutShowcaseNestedInput
@@ -2242,6 +2425,7 @@ export type ShowcaseUncheckedUpdateManyWithoutPosterAssetInput = {
 export type ShowcaseCountOutputType = {
   hotspots: number
   savedBy: number
+  shortLinks: number
   requests: number
   commerceEvents: number
   reports: number
@@ -2252,6 +2436,7 @@ export type ShowcaseCountOutputType = {
 export type ShowcaseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hotspots?: boolean | ShowcaseCountOutputTypeCountHotspotsArgs
   savedBy?: boolean | ShowcaseCountOutputTypeCountSavedByArgs
+  shortLinks?: boolean | ShowcaseCountOutputTypeCountShortLinksArgs
   requests?: boolean | ShowcaseCountOutputTypeCountRequestsArgs
   commerceEvents?: boolean | ShowcaseCountOutputTypeCountCommerceEventsArgs
   reports?: boolean | ShowcaseCountOutputTypeCountReportsArgs
@@ -2281,6 +2466,13 @@ export type ShowcaseCountOutputTypeCountHotspotsArgs<ExtArgs extends runtime.Typ
  */
 export type ShowcaseCountOutputTypeCountSavedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SavedShowcaseWhereInput
+}
+
+/**
+ * ShowcaseCountOutputType without action
+ */
+export type ShowcaseCountOutputTypeCountShortLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShortLinkWhereInput
 }
 
 /**
@@ -2341,6 +2533,7 @@ export type ShowcaseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   posterAsset?: boolean | Prisma.Showcase$posterAssetArgs<ExtArgs>
   hotspots?: boolean | Prisma.Showcase$hotspotsArgs<ExtArgs>
   savedBy?: boolean | Prisma.Showcase$savedByArgs<ExtArgs>
+  shortLinks?: boolean | Prisma.Showcase$shortLinksArgs<ExtArgs>
   requests?: boolean | Prisma.Showcase$requestsArgs<ExtArgs>
   commerceEvents?: boolean | Prisma.Showcase$commerceEventsArgs<ExtArgs>
   reports?: boolean | Prisma.Showcase$reportsArgs<ExtArgs>
@@ -2419,6 +2612,7 @@ export type ShowcaseInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   posterAsset?: boolean | Prisma.Showcase$posterAssetArgs<ExtArgs>
   hotspots?: boolean | Prisma.Showcase$hotspotsArgs<ExtArgs>
   savedBy?: boolean | Prisma.Showcase$savedByArgs<ExtArgs>
+  shortLinks?: boolean | Prisma.Showcase$shortLinksArgs<ExtArgs>
   requests?: boolean | Prisma.Showcase$requestsArgs<ExtArgs>
   commerceEvents?: boolean | Prisma.Showcase$commerceEventsArgs<ExtArgs>
   reports?: boolean | Prisma.Showcase$reportsArgs<ExtArgs>
@@ -2445,6 +2639,7 @@ export type $ShowcasePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     posterAsset: Prisma.$MediaAssetPayload<ExtArgs> | null
     hotspots: Prisma.$ShowcaseHotspotPayload<ExtArgs>[]
     savedBy: Prisma.$SavedShowcasePayload<ExtArgs>[]
+    shortLinks: Prisma.$ShortLinkPayload<ExtArgs>[]
     requests: Prisma.$OrderRequestPayload<ExtArgs>[]
     commerceEvents: Prisma.$CommerceEventPayload<ExtArgs>[]
     reports: Prisma.$CustomerReportPayload<ExtArgs>[]
@@ -2867,6 +3062,7 @@ export interface Prisma__ShowcaseClient<T, Null = never, ExtArgs extends runtime
   posterAsset<T extends Prisma.Showcase$posterAssetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$posterAssetArgs<ExtArgs>>): Prisma.Prisma__MediaAssetClient<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   hotspots<T extends Prisma.Showcase$hotspotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$hotspotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShowcaseHotspotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savedBy<T extends Prisma.Showcase$savedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$savedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedShowcasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shortLinks<T extends Prisma.Showcase$shortLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$shortLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShortLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requests<T extends Prisma.Showcase$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   commerceEvents<T extends Prisma.Showcase$commerceEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$commerceEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommerceEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reports<T extends Prisma.Showcase$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Showcase$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3382,6 +3578,30 @@ export type Showcase$savedByArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.SavedShowcaseScalarFieldEnum | Prisma.SavedShowcaseScalarFieldEnum[]
+}
+
+/**
+ * Showcase.shortLinks
+ */
+export type Showcase$shortLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShortLink
+   */
+  select?: Prisma.ShortLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShortLink
+   */
+  omit?: Prisma.ShortLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShortLinkInclude<ExtArgs> | null
+  where?: Prisma.ShortLinkWhereInput
+  orderBy?: Prisma.ShortLinkOrderByWithRelationInput | Prisma.ShortLinkOrderByWithRelationInput[]
+  cursor?: Prisma.ShortLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShortLinkScalarFieldEnum | Prisma.ShortLinkScalarFieldEnum[]
 }
 
 /**

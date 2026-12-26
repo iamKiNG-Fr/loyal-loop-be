@@ -847,6 +847,7 @@ export type ReceiptDeliveryLine = (typeof ReceiptDeliveryLine)[keyof typeof Rece
 
 
 export const ShortLinkKind = {
+  SHOWCASE: 'SHOWCASE',
   SHOP: 'SHOP',
   PRODUCT: 'PRODUCT',
   RECEIPT: 'RECEIPT',

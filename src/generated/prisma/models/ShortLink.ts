@@ -30,6 +30,7 @@ export type ShortLinkMinAggregateOutputType = {
   fingerprint: string | null
   kind: $Enums.ShortLinkKind | null
   businessId: string | null
+  showcaseId: string | null
   productId: string | null
   receiptId: string | null
   source: string | null
@@ -45,6 +46,7 @@ export type ShortLinkMaxAggregateOutputType = {
   fingerprint: string | null
   kind: $Enums.ShortLinkKind | null
   businessId: string | null
+  showcaseId: string | null
   productId: string | null
   receiptId: string | null
   source: string | null
@@ -60,6 +62,7 @@ export type ShortLinkCountAggregateOutputType = {
   fingerprint: number
   kind: number
   businessId: number
+  showcaseId: number
   productId: number
   receiptId: number
   source: number
@@ -77,6 +80,7 @@ export type ShortLinkMinAggregateInputType = {
   fingerprint?: true
   kind?: true
   businessId?: true
+  showcaseId?: true
   productId?: true
   receiptId?: true
   source?: true
@@ -92,6 +96,7 @@ export type ShortLinkMaxAggregateInputType = {
   fingerprint?: true
   kind?: true
   businessId?: true
+  showcaseId?: true
   productId?: true
   receiptId?: true
   source?: true
@@ -107,6 +112,7 @@ export type ShortLinkCountAggregateInputType = {
   fingerprint?: true
   kind?: true
   businessId?: true
+  showcaseId?: true
   productId?: true
   receiptId?: true
   source?: true
@@ -195,6 +201,7 @@ export type ShortLinkGroupByOutputType = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId: string | null
   productId: string | null
   receiptId: string | null
   source: string
@@ -231,6 +238,7 @@ export type ShortLinkWhereInput = {
   fingerprint?: Prisma.StringFilter<"ShortLink"> | string
   kind?: Prisma.EnumShortLinkKindFilter<"ShortLink"> | $Enums.ShortLinkKind
   businessId?: Prisma.StringFilter<"ShortLink"> | string
+  showcaseId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   productId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   receiptId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   source?: Prisma.StringFilter<"ShortLink"> | string
@@ -239,6 +247,7 @@ export type ShortLinkWhereInput = {
   expiresAt?: Prisma.DateTimeNullableFilter<"ShortLink"> | Date | string | null
   revokedAt?: Prisma.DateTimeNullableFilter<"ShortLink"> | Date | string | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  showcase?: Prisma.XOR<Prisma.ShowcaseNullableScalarRelationFilter, Prisma.ShowcaseWhereInput> | null
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
   receipt?: Prisma.XOR<Prisma.ReceiptNullableScalarRelationFilter, Prisma.ReceiptWhereInput> | null
 }
@@ -249,6 +258,7 @@ export type ShortLinkOrderByWithRelationInput = {
   fingerprint?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  showcaseId?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -257,6 +267,7 @@ export type ShortLinkOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   business?: Prisma.BusinessOrderByWithRelationInput
+  showcase?: Prisma.ShowcaseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   receipt?: Prisma.ReceiptOrderByWithRelationInput
 }
@@ -270,6 +281,7 @@ export type ShortLinkWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ShortLinkWhereInput | Prisma.ShortLinkWhereInput[]
   kind?: Prisma.EnumShortLinkKindFilter<"ShortLink"> | $Enums.ShortLinkKind
   businessId?: Prisma.StringFilter<"ShortLink"> | string
+  showcaseId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   productId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   receiptId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   source?: Prisma.StringFilter<"ShortLink"> | string
@@ -278,6 +290,7 @@ export type ShortLinkWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeNullableFilter<"ShortLink"> | Date | string | null
   revokedAt?: Prisma.DateTimeNullableFilter<"ShortLink"> | Date | string | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  showcase?: Prisma.XOR<Prisma.ShowcaseNullableScalarRelationFilter, Prisma.ShowcaseWhereInput> | null
   product?: Prisma.XOR<Prisma.ProductNullableScalarRelationFilter, Prisma.ProductWhereInput> | null
   receipt?: Prisma.XOR<Prisma.ReceiptNullableScalarRelationFilter, Prisma.ReceiptWhereInput> | null
 }, "id" | "code" | "fingerprint">
@@ -288,6 +301,7 @@ export type ShortLinkOrderByWithAggregationInput = {
   fingerprint?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  showcaseId?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -309,6 +323,7 @@ export type ShortLinkScalarWhereWithAggregatesInput = {
   fingerprint?: Prisma.StringWithAggregatesFilter<"ShortLink"> | string
   kind?: Prisma.EnumShortLinkKindWithAggregatesFilter<"ShortLink"> | $Enums.ShortLinkKind
   businessId?: Prisma.StringWithAggregatesFilter<"ShortLink"> | string
+  showcaseId?: Prisma.StringNullableWithAggregatesFilter<"ShortLink"> | string | null
   productId?: Prisma.StringNullableWithAggregatesFilter<"ShortLink"> | string | null
   receiptId?: Prisma.StringNullableWithAggregatesFilter<"ShortLink"> | string | null
   source?: Prisma.StringWithAggregatesFilter<"ShortLink"> | string
@@ -329,6 +344,7 @@ export type ShortLinkCreateInput = {
   expiresAt?: Date | string | null
   revokedAt?: Date | string | null
   business: Prisma.BusinessCreateNestedOneWithoutShortLinksInput
+  showcase?: Prisma.ShowcaseCreateNestedOneWithoutShortLinksInput
   product?: Prisma.ProductCreateNestedOneWithoutShortLinksInput
   receipt?: Prisma.ReceiptCreateNestedOneWithoutShortLinksInput
 }
@@ -339,6 +355,7 @@ export type ShortLinkUncheckedCreateInput = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId?: string | null
   productId?: string | null
   receiptId?: string | null
   source: string
@@ -359,6 +376,7 @@ export type ShortLinkUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   business?: Prisma.BusinessUpdateOneRequiredWithoutShortLinksNestedInput
+  showcase?: Prisma.ShowcaseUpdateOneWithoutShortLinksNestedInput
   product?: Prisma.ProductUpdateOneWithoutShortLinksNestedInput
   receipt?: Prisma.ReceiptUpdateOneWithoutShortLinksNestedInput
 }
@@ -369,6 +387,7 @@ export type ShortLinkUncheckedUpdateInput = {
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -384,6 +403,7 @@ export type ShortLinkCreateManyInput = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId?: string | null
   productId?: string | null
   receiptId?: string | null
   source: string
@@ -411,6 +431,7 @@ export type ShortLinkUncheckedUpdateManyInput = {
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -436,6 +457,7 @@ export type ShortLinkCountOrderByAggregateInput = {
   fingerprint?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  showcaseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   receiptId?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -451,6 +473,7 @@ export type ShortLinkMaxOrderByAggregateInput = {
   fingerprint?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  showcaseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   receiptId?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -466,6 +489,7 @@ export type ShortLinkMinOrderByAggregateInput = {
   fingerprint?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  showcaseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   receiptId?: Prisma.SortOrder
   source?: Prisma.SortOrder
@@ -559,6 +583,48 @@ export type ShortLinkUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.ShortLinkScalarWhereInput | Prisma.ShortLinkScalarWhereInput[]
 }
 
+export type ShortLinkCreateNestedManyWithoutShowcaseInput = {
+  create?: Prisma.XOR<Prisma.ShortLinkCreateWithoutShowcaseInput, Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput> | Prisma.ShortLinkCreateWithoutShowcaseInput[] | Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput[]
+  connectOrCreate?: Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput | Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput[]
+  createMany?: Prisma.ShortLinkCreateManyShowcaseInputEnvelope
+  connect?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+}
+
+export type ShortLinkUncheckedCreateNestedManyWithoutShowcaseInput = {
+  create?: Prisma.XOR<Prisma.ShortLinkCreateWithoutShowcaseInput, Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput> | Prisma.ShortLinkCreateWithoutShowcaseInput[] | Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput[]
+  connectOrCreate?: Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput | Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput[]
+  createMany?: Prisma.ShortLinkCreateManyShowcaseInputEnvelope
+  connect?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+}
+
+export type ShortLinkUpdateManyWithoutShowcaseNestedInput = {
+  create?: Prisma.XOR<Prisma.ShortLinkCreateWithoutShowcaseInput, Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput> | Prisma.ShortLinkCreateWithoutShowcaseInput[] | Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput[]
+  connectOrCreate?: Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput | Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput[]
+  upsert?: Prisma.ShortLinkUpsertWithWhereUniqueWithoutShowcaseInput | Prisma.ShortLinkUpsertWithWhereUniqueWithoutShowcaseInput[]
+  createMany?: Prisma.ShortLinkCreateManyShowcaseInputEnvelope
+  set?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  disconnect?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  delete?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  connect?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  update?: Prisma.ShortLinkUpdateWithWhereUniqueWithoutShowcaseInput | Prisma.ShortLinkUpdateWithWhereUniqueWithoutShowcaseInput[]
+  updateMany?: Prisma.ShortLinkUpdateManyWithWhereWithoutShowcaseInput | Prisma.ShortLinkUpdateManyWithWhereWithoutShowcaseInput[]
+  deleteMany?: Prisma.ShortLinkScalarWhereInput | Prisma.ShortLinkScalarWhereInput[]
+}
+
+export type ShortLinkUncheckedUpdateManyWithoutShowcaseNestedInput = {
+  create?: Prisma.XOR<Prisma.ShortLinkCreateWithoutShowcaseInput, Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput> | Prisma.ShortLinkCreateWithoutShowcaseInput[] | Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput[]
+  connectOrCreate?: Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput | Prisma.ShortLinkCreateOrConnectWithoutShowcaseInput[]
+  upsert?: Prisma.ShortLinkUpsertWithWhereUniqueWithoutShowcaseInput | Prisma.ShortLinkUpsertWithWhereUniqueWithoutShowcaseInput[]
+  createMany?: Prisma.ShortLinkCreateManyShowcaseInputEnvelope
+  set?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  disconnect?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  delete?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  connect?: Prisma.ShortLinkWhereUniqueInput | Prisma.ShortLinkWhereUniqueInput[]
+  update?: Prisma.ShortLinkUpdateWithWhereUniqueWithoutShowcaseInput | Prisma.ShortLinkUpdateWithWhereUniqueWithoutShowcaseInput[]
+  updateMany?: Prisma.ShortLinkUpdateManyWithWhereWithoutShowcaseInput | Prisma.ShortLinkUpdateManyWithWhereWithoutShowcaseInput[]
+  deleteMany?: Prisma.ShortLinkScalarWhereInput | Prisma.ShortLinkScalarWhereInput[]
+}
+
 export type ShortLinkCreateNestedManyWithoutReceiptInput = {
   create?: Prisma.XOR<Prisma.ShortLinkCreateWithoutReceiptInput, Prisma.ShortLinkUncheckedCreateWithoutReceiptInput> | Prisma.ShortLinkCreateWithoutReceiptInput[] | Prisma.ShortLinkUncheckedCreateWithoutReceiptInput[]
   connectOrCreate?: Prisma.ShortLinkCreateOrConnectWithoutReceiptInput | Prisma.ShortLinkCreateOrConnectWithoutReceiptInput[]
@@ -615,6 +681,7 @@ export type ShortLinkCreateWithoutBusinessInput = {
   createdAt?: Date | string
   expiresAt?: Date | string | null
   revokedAt?: Date | string | null
+  showcase?: Prisma.ShowcaseCreateNestedOneWithoutShortLinksInput
   product?: Prisma.ProductCreateNestedOneWithoutShortLinksInput
   receipt?: Prisma.ReceiptCreateNestedOneWithoutShortLinksInput
 }
@@ -624,6 +691,7 @@ export type ShortLinkUncheckedCreateWithoutBusinessInput = {
   code: string
   fingerprint: string
   kind: $Enums.ShortLinkKind
+  showcaseId?: string | null
   productId?: string | null
   receiptId?: string | null
   source: string
@@ -668,6 +736,7 @@ export type ShortLinkScalarWhereInput = {
   fingerprint?: Prisma.StringFilter<"ShortLink"> | string
   kind?: Prisma.EnumShortLinkKindFilter<"ShortLink"> | $Enums.ShortLinkKind
   businessId?: Prisma.StringFilter<"ShortLink"> | string
+  showcaseId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   productId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   receiptId?: Prisma.StringNullableFilter<"ShortLink"> | string | null
   source?: Prisma.StringFilter<"ShortLink"> | string
@@ -688,6 +757,7 @@ export type ShortLinkCreateWithoutProductInput = {
   expiresAt?: Date | string | null
   revokedAt?: Date | string | null
   business: Prisma.BusinessCreateNestedOneWithoutShortLinksInput
+  showcase?: Prisma.ShowcaseCreateNestedOneWithoutShortLinksInput
   receipt?: Prisma.ReceiptCreateNestedOneWithoutShortLinksInput
 }
 
@@ -697,6 +767,7 @@ export type ShortLinkUncheckedCreateWithoutProductInput = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId?: string | null
   receiptId?: string | null
   source: string
   campaign: string
@@ -731,7 +802,7 @@ export type ShortLinkUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.ShortLinkUpdateManyMutationInput, Prisma.ShortLinkUncheckedUpdateManyWithoutProductInput>
 }
 
-export type ShortLinkCreateWithoutReceiptInput = {
+export type ShortLinkCreateWithoutShowcaseInput = {
   id?: string
   code: string
   fingerprint: string
@@ -743,6 +814,63 @@ export type ShortLinkCreateWithoutReceiptInput = {
   revokedAt?: Date | string | null
   business: Prisma.BusinessCreateNestedOneWithoutShortLinksInput
   product?: Prisma.ProductCreateNestedOneWithoutShortLinksInput
+  receipt?: Prisma.ReceiptCreateNestedOneWithoutShortLinksInput
+}
+
+export type ShortLinkUncheckedCreateWithoutShowcaseInput = {
+  id?: string
+  code: string
+  fingerprint: string
+  kind: $Enums.ShortLinkKind
+  businessId: string
+  productId?: string | null
+  receiptId?: string | null
+  source: string
+  campaign: string
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  revokedAt?: Date | string | null
+}
+
+export type ShortLinkCreateOrConnectWithoutShowcaseInput = {
+  where: Prisma.ShortLinkWhereUniqueInput
+  create: Prisma.XOR<Prisma.ShortLinkCreateWithoutShowcaseInput, Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput>
+}
+
+export type ShortLinkCreateManyShowcaseInputEnvelope = {
+  data: Prisma.ShortLinkCreateManyShowcaseInput | Prisma.ShortLinkCreateManyShowcaseInput[]
+  skipDuplicates?: boolean
+}
+
+export type ShortLinkUpsertWithWhereUniqueWithoutShowcaseInput = {
+  where: Prisma.ShortLinkWhereUniqueInput
+  update: Prisma.XOR<Prisma.ShortLinkUpdateWithoutShowcaseInput, Prisma.ShortLinkUncheckedUpdateWithoutShowcaseInput>
+  create: Prisma.XOR<Prisma.ShortLinkCreateWithoutShowcaseInput, Prisma.ShortLinkUncheckedCreateWithoutShowcaseInput>
+}
+
+export type ShortLinkUpdateWithWhereUniqueWithoutShowcaseInput = {
+  where: Prisma.ShortLinkWhereUniqueInput
+  data: Prisma.XOR<Prisma.ShortLinkUpdateWithoutShowcaseInput, Prisma.ShortLinkUncheckedUpdateWithoutShowcaseInput>
+}
+
+export type ShortLinkUpdateManyWithWhereWithoutShowcaseInput = {
+  where: Prisma.ShortLinkScalarWhereInput
+  data: Prisma.XOR<Prisma.ShortLinkUpdateManyMutationInput, Prisma.ShortLinkUncheckedUpdateManyWithoutShowcaseInput>
+}
+
+export type ShortLinkCreateWithoutReceiptInput = {
+  id?: string
+  code: string
+  fingerprint: string
+  kind: $Enums.ShortLinkKind
+  source: string
+  campaign: string
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  revokedAt?: Date | string | null
+  business: Prisma.BusinessCreateNestedOneWithoutShortLinksInput
+  showcase?: Prisma.ShowcaseCreateNestedOneWithoutShortLinksInput
+  product?: Prisma.ProductCreateNestedOneWithoutShortLinksInput
 }
 
 export type ShortLinkUncheckedCreateWithoutReceiptInput = {
@@ -751,6 +879,7 @@ export type ShortLinkUncheckedCreateWithoutReceiptInput = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId?: string | null
   productId?: string | null
   source: string
   campaign: string
@@ -790,6 +919,7 @@ export type ShortLinkCreateManyBusinessInput = {
   code: string
   fingerprint: string
   kind: $Enums.ShortLinkKind
+  showcaseId?: string | null
   productId?: string | null
   receiptId?: string | null
   source: string
@@ -809,6 +939,7 @@ export type ShortLinkUpdateWithoutBusinessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showcase?: Prisma.ShowcaseUpdateOneWithoutShortLinksNestedInput
   product?: Prisma.ProductUpdateOneWithoutShortLinksNestedInput
   receipt?: Prisma.ReceiptUpdateOneWithoutShortLinksNestedInput
 }
@@ -818,6 +949,7 @@ export type ShortLinkUncheckedUpdateWithoutBusinessInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -832,6 +964,7 @@ export type ShortLinkUncheckedUpdateManyWithoutBusinessInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
@@ -847,6 +980,7 @@ export type ShortLinkCreateManyProductInput = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId?: string | null
   receiptId?: string | null
   source: string
   campaign: string
@@ -866,6 +1000,7 @@ export type ShortLinkUpdateWithoutProductInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   business?: Prisma.BusinessUpdateOneRequiredWithoutShortLinksNestedInput
+  showcase?: Prisma.ShowcaseUpdateOneWithoutShortLinksNestedInput
   receipt?: Prisma.ReceiptUpdateOneWithoutShortLinksNestedInput
 }
 
@@ -875,6 +1010,7 @@ export type ShortLinkUncheckedUpdateWithoutProductInput = {
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
   campaign?: Prisma.StringFieldUpdateOperationsInput | string
@@ -889,6 +1025,67 @@ export type ShortLinkUncheckedUpdateManyWithoutProductInput = {
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  campaign?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ShortLinkCreateManyShowcaseInput = {
+  id?: string
+  code: string
+  fingerprint: string
+  kind: $Enums.ShortLinkKind
+  businessId: string
+  productId?: string | null
+  receiptId?: string | null
+  source: string
+  campaign: string
+  createdAt?: Date | string
+  expiresAt?: Date | string | null
+  revokedAt?: Date | string | null
+}
+
+export type ShortLinkUpdateWithoutShowcaseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  campaign?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  business?: Prisma.BusinessUpdateOneRequiredWithoutShortLinksNestedInput
+  product?: Prisma.ProductUpdateOneWithoutShortLinksNestedInput
+  receipt?: Prisma.ReceiptUpdateOneWithoutShortLinksNestedInput
+}
+
+export type ShortLinkUncheckedUpdateWithoutShowcaseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  campaign?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type ShortLinkUncheckedUpdateManyWithoutShowcaseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
   campaign?: Prisma.StringFieldUpdateOperationsInput | string
@@ -903,6 +1100,7 @@ export type ShortLinkCreateManyReceiptInput = {
   fingerprint: string
   kind: $Enums.ShortLinkKind
   businessId: string
+  showcaseId?: string | null
   productId?: string | null
   source: string
   campaign: string
@@ -922,6 +1120,7 @@ export type ShortLinkUpdateWithoutReceiptInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   business?: Prisma.BusinessUpdateOneRequiredWithoutShortLinksNestedInput
+  showcase?: Prisma.ShowcaseUpdateOneWithoutShortLinksNestedInput
   product?: Prisma.ProductUpdateOneWithoutShortLinksNestedInput
 }
 
@@ -931,6 +1130,7 @@ export type ShortLinkUncheckedUpdateWithoutReceiptInput = {
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
   campaign?: Prisma.StringFieldUpdateOperationsInput | string
@@ -945,6 +1145,7 @@ export type ShortLinkUncheckedUpdateManyWithoutReceiptInput = {
   fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumShortLinkKindFieldUpdateOperationsInput | $Enums.ShortLinkKind
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  showcaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.StringFieldUpdateOperationsInput | string
   campaign?: Prisma.StringFieldUpdateOperationsInput | string
@@ -961,6 +1162,7 @@ export type ShortLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   fingerprint?: boolean
   kind?: boolean
   businessId?: boolean
+  showcaseId?: boolean
   productId?: boolean
   receiptId?: boolean
   source?: boolean
@@ -969,6 +1171,7 @@ export type ShortLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   expiresAt?: boolean
   revokedAt?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  showcase?: boolean | Prisma.ShortLink$showcaseArgs<ExtArgs>
   product?: boolean | Prisma.ShortLink$productArgs<ExtArgs>
   receipt?: boolean | Prisma.ShortLink$receiptArgs<ExtArgs>
 }, ExtArgs["result"]["shortLink"]>
@@ -979,6 +1182,7 @@ export type ShortLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   fingerprint?: boolean
   kind?: boolean
   businessId?: boolean
+  showcaseId?: boolean
   productId?: boolean
   receiptId?: boolean
   source?: boolean
@@ -987,6 +1191,7 @@ export type ShortLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   expiresAt?: boolean
   revokedAt?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  showcase?: boolean | Prisma.ShortLink$showcaseArgs<ExtArgs>
   product?: boolean | Prisma.ShortLink$productArgs<ExtArgs>
   receipt?: boolean | Prisma.ShortLink$receiptArgs<ExtArgs>
 }, ExtArgs["result"]["shortLink"]>
@@ -997,6 +1202,7 @@ export type ShortLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   fingerprint?: boolean
   kind?: boolean
   businessId?: boolean
+  showcaseId?: boolean
   productId?: boolean
   receiptId?: boolean
   source?: boolean
@@ -1005,6 +1211,7 @@ export type ShortLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   expiresAt?: boolean
   revokedAt?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  showcase?: boolean | Prisma.ShortLink$showcaseArgs<ExtArgs>
   product?: boolean | Prisma.ShortLink$productArgs<ExtArgs>
   receipt?: boolean | Prisma.ShortLink$receiptArgs<ExtArgs>
 }, ExtArgs["result"]["shortLink"]>
@@ -1015,6 +1222,7 @@ export type ShortLinkSelectScalar = {
   fingerprint?: boolean
   kind?: boolean
   businessId?: boolean
+  showcaseId?: boolean
   productId?: boolean
   receiptId?: boolean
   source?: boolean
@@ -1024,19 +1232,22 @@ export type ShortLinkSelectScalar = {
   revokedAt?: boolean
 }
 
-export type ShortLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "fingerprint" | "kind" | "businessId" | "productId" | "receiptId" | "source" | "campaign" | "createdAt" | "expiresAt" | "revokedAt", ExtArgs["result"]["shortLink"]>
+export type ShortLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "fingerprint" | "kind" | "businessId" | "showcaseId" | "productId" | "receiptId" | "source" | "campaign" | "createdAt" | "expiresAt" | "revokedAt", ExtArgs["result"]["shortLink"]>
 export type ShortLinkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  showcase?: boolean | Prisma.ShortLink$showcaseArgs<ExtArgs>
   product?: boolean | Prisma.ShortLink$productArgs<ExtArgs>
   receipt?: boolean | Prisma.ShortLink$receiptArgs<ExtArgs>
 }
 export type ShortLinkIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  showcase?: boolean | Prisma.ShortLink$showcaseArgs<ExtArgs>
   product?: boolean | Prisma.ShortLink$productArgs<ExtArgs>
   receipt?: boolean | Prisma.ShortLink$receiptArgs<ExtArgs>
 }
 export type ShortLinkIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  showcase?: boolean | Prisma.ShortLink$showcaseArgs<ExtArgs>
   product?: boolean | Prisma.ShortLink$productArgs<ExtArgs>
   receipt?: boolean | Prisma.ShortLink$receiptArgs<ExtArgs>
 }
@@ -1045,6 +1256,7 @@ export type $ShortLinkPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "ShortLink"
   objects: {
     business: Prisma.$BusinessPayload<ExtArgs>
+    showcase: Prisma.$ShowcasePayload<ExtArgs> | null
     product: Prisma.$ProductPayload<ExtArgs> | null
     receipt: Prisma.$ReceiptPayload<ExtArgs> | null
   }
@@ -1054,6 +1266,7 @@ export type $ShortLinkPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     fingerprint: string
     kind: $Enums.ShortLinkKind
     businessId: string
+    showcaseId: string | null
     productId: string | null
     receiptId: string | null
     source: string
@@ -1456,6 +1669,7 @@ readonly fields: ShortLinkFieldRefs;
 export interface Prisma__ShortLinkClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  showcase<T extends Prisma.ShortLink$showcaseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShortLink$showcaseArgs<ExtArgs>>): Prisma.Prisma__ShowcaseClient<runtime.Types.Result.GetResult<Prisma.$ShowcasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ShortLink$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShortLink$productArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   receipt<T extends Prisma.ShortLink$receiptArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShortLink$receiptArgs<ExtArgs>>): Prisma.Prisma__ReceiptClient<runtime.Types.Result.GetResult<Prisma.$ReceiptPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1492,6 +1706,7 @@ export interface ShortLinkFieldRefs {
   readonly fingerprint: Prisma.FieldRef<"ShortLink", 'String'>
   readonly kind: Prisma.FieldRef<"ShortLink", 'ShortLinkKind'>
   readonly businessId: Prisma.FieldRef<"ShortLink", 'String'>
+  readonly showcaseId: Prisma.FieldRef<"ShortLink", 'String'>
   readonly productId: Prisma.FieldRef<"ShortLink", 'String'>
   readonly receiptId: Prisma.FieldRef<"ShortLink", 'String'>
   readonly source: Prisma.FieldRef<"ShortLink", 'String'>
@@ -1897,6 +2112,25 @@ export type ShortLinkDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many ShortLinks to delete.
    */
   limit?: number
+}
+
+/**
+ * ShortLink.showcase
+ */
+export type ShortLink$showcaseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Showcase
+   */
+  select?: Prisma.ShowcaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Showcase
+   */
+  omit?: Prisma.ShowcaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShowcaseInclude<ExtArgs> | null
+  where?: Prisma.ShowcaseWhereInput
 }
 
 /**

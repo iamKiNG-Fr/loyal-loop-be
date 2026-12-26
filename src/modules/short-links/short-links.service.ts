@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { createShortCode, hashToken } from "../../common/crypto.util";
 import { PrismaService } from "../prisma/prisma.service";
+import { discoverableShowcaseWhere } from "../media/public-media";
 import type { CreateShortLinkDto } from "./dto/short-link.dto";
 
 @Injectable()
@@ -15,6 +16,7 @@ export class ShortLinksService {
       kind: dto.kind,
       productId: target.productId ?? null,
       receiptId: target.receiptId ?? null,
+      ...(target.showcaseId ? { showcaseId: target.showcaseId } : {}),
       source: dto.source,
     }));
     const existing = await this.prisma.shortLink.findUnique({ where: { fingerprint } });
@@ -72,6 +74,14 @@ export class ShortLinksService {
     if (!link || link.revokedAt || (link.expiresAt && link.expiresAt <= new Date())) {
       throw new NotFoundException("Short link not found");
     }
+    if (link.kind === "SHOWCASE") {
+      const showcase = link.showcaseId && await this.publicShowcase(link.showcaseId, link.business.slug);
+      if (!showcase || showcase.businessId !== link.businessId) throw new NotFoundException("Short link target not found");
+      return {
+        attribution: { campaign: link.campaign, medium: "social", source: link.source },
+        path: `/shop/${encodeURIComponent(link.business.slug)}?showcase=${encodeURIComponent(showcase.id)}`,
+      };
+    }
     const path = link.kind === "SHOP"
       ? `/shop/${encodeURIComponent(link.business.slug)}`
       : link.kind === "PRODUCT"
@@ -87,7 +97,22 @@ export class ShortLinksService {
     return { attribution: { campaign: link.campaign, medium: "social", source: link.source }, path };
   }
 
+  private publicShowcase(id: string, slug: string) {
+    return this.prisma.showcase.findFirst({
+      where: {
+        ...discoverableShowcaseWhere,
+        id,
+        business: { slug, storeStatus: { in: ["OPEN", "PAUSED"] }, platformStatus: "ACTIVE" },
+      },
+      select: { id: true, businessId: true },
+    });
+  }
+
   private async validateTarget(dto: CreateShortLinkDto) {
+    if (dto.kind === "SHOWCASE" && dto.shopSlug && dto.showcaseId) {
+      const showcase = await this.publicShowcase(dto.showcaseId, dto.shopSlug);
+      if (showcase) return { businessId: showcase.businessId, showcaseId: showcase.id };
+    }
     if (dto.kind === "SHOP" && dto.shopSlug) {
       const business = await this.prisma.business.findFirst({ where: { slug: dto.shopSlug, storeStatus: { not: "CLOSED" }, platformStatus: "ACTIVE" }, select: { id: true } });
       if (business) return { businessId: business.id };

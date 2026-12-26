@@ -608,6 +608,7 @@ enum ReceiptDeliveryLine {
 }
 
 enum ShortLinkKind {
+  SHOWCASE
   SHOP
   PRODUCT
   RECEIPT
@@ -1753,6 +1754,7 @@ model Showcase {
   posterAsset     MediaAsset?        @relation("ShowcasePoster", fields: [posterAssetId], references: [id], onDelete: SetNull)
   hotspots        ShowcaseHotspot[]
   savedBy         SavedShowcase[]
+  shortLinks      ShortLink[]
   requests        OrderRequest[]
   commerceEvents  CommerceEvent[]
   reports         CustomerReport[]
@@ -2415,6 +2417,7 @@ model ShortLink {
   fingerprint String        @unique
   kind        ShortLinkKind
   businessId  String
+  showcaseId  String?
   productId   String?
   receiptId   String?
   source      String
@@ -2423,9 +2426,11 @@ model ShortLink {
   expiresAt   DateTime?
   revokedAt   DateTime?
   business    Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  showcase    Showcase?     @relation(fields: [showcaseId], references: [id], onDelete: Cascade)
   product     Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
   receipt     Receipt?      @relation(fields: [receiptId], references: [id], onDelete: Cascade)
 
+  @@index([showcaseId])
   @@index([businessId, createdAt])
   @@index([expiresAt])
   @@map("short_links")

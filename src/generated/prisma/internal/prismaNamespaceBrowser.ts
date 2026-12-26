@@ -1526,6 +1526,7 @@ export const ShortLinkScalarFieldEnum = {
   fingerprint: 'fingerprint',
   kind: 'kind',
   businessId: 'businessId',
+  showcaseId: 'showcaseId',
   productId: 'productId',
   receiptId: 'receiptId',
   source: 'source',
