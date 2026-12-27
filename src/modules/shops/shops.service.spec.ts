@@ -126,6 +126,22 @@ describe("ShopsService.addWishlist", () => {
 });
 
 describe("ShopsService.getPublicShop", () => {
+  it("searches tags and the current shop's collections with identical list and count filters", async () => {
+    const product = { findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0) };
+    const service = new ShopsService(
+      { product, business: { findFirst: vi.fn().mockResolvedValue({ storeStatus: "OPEN" }) } } as never,
+      {} as never, {} as never, {} as never, {} as never,
+      { reconcileScheduledLaunch: vi.fn(), resolveShopSlug: vi.fn().mockResolvedValue({ id: "shop-1" }) } as never,
+      {} as never, {} as never,
+    );
+    await service.getPublicCatalog("store", 1, 24, "  Harmattan  ");
+    const where = product.findMany.mock.calls[0][0].where;
+    expect(where.businessId).toBe("shop-1");
+    expect(where.OR).toContainEqual({ attributes: { path: ["searchTags"], string_contains: "harmattan" } });
+    expect(where.OR).toContainEqual({ businessCategory: { is: { businessId: "shop-1", name: { contains: "Harmattan", mode: "insensitive" } } } });
+    expect(product.count).toHaveBeenCalledWith({ where });
+  });
+
   it("loads the catalogue and trust summary concurrently", async () => {
     let resolveBusiness: ((value: object) => void) | undefined;
     const businessPromise = new Promise<object>((resolve) => {

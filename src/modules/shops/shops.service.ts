@@ -198,6 +198,8 @@ export class ShopsService {
           { name: { contains: term, mode: "insensitive" } },
           { description: { contains: term, mode: "insensitive" } },
           { category: { contains: term, mode: "insensitive" } },
+          { attributes: { path: ["searchTags"], string_contains: term.toLowerCase() } },
+          { businessCategory: { is: { businessId: resolved.id, name: { contains: term, mode: "insensitive" } } } },
         ],
       } : {}),
     };
