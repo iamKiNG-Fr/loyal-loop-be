@@ -57,8 +57,14 @@ export type DeliveryCoverageResult = {
 export function assessDeliveryCoverage(input: DeliveryCoverageInput): DeliveryCoverageResult {
   const countryCode = input.countryCode?.trim().toUpperCase();
   const allowedCountries = [...new Set((input.deliveryCountries ?? ["NG"]).map((value) => value.trim().toUpperCase()).filter(Boolean))];
-  if (countryCode && !allowedCountries.includes(countryCode)) return { status: "OUTSIDE_AREA" };
+  const worldwide = allowedCountries.includes("WORLDWIDE");
+  if (!countryCode && allowedCountries.some(code => code !== "NG")) return { status: "NEEDS_REVIEW" };
+  if (countryCode && !allowedCountries.includes(countryCode) && !worldwide) return { status: "OUTSIDE_AREA" };
   if (countryCode && countryCode !== "NG") return { status: "ELIGIBLE" };
+  if (worldwide) {
+    const state = canonicalNigerianState(input.administrativeArea1) ?? stateFromAddress(input.address);
+    return { administrativeArea1: state, status: "ELIGIBLE" };
+  }
 
   const state = canonicalNigerianState(input.administrativeArea1)
     ?? stateFromAddress(input.address);
@@ -95,13 +101,21 @@ export function quoteDeliveryFee(
   const text = ` ${normalizeLocation(address.address ?? "")} `;
   const locality = normalizeLocation(address.locality ?? "");
   const rates = preferences.deliveryRates.filter(rate => rate && typeof rate.location === "string" && typeof rate.fee === "string");
+  const country = address.countryCode?.trim().toUpperCase();
+  const countries = preferences.deliveryCountries ?? ["NG"];
+  const countryFee = (code: string) => countries.includes(code)
+    ? rates.find(rate => rate.kind === "country" && rate.location === code)?.fee
+    : undefined;
+  const fallback = country ? countryFee(country) ?? countryFee("WORLDWIDE") : undefined;
+  // Nigerian neighbourhoods must never match a street in another country.
+  if (country && country !== "NG") return fallback;
   const areas = rates.filter(rate => rate.kind === "area" && preferences.deliveryAreas?.includes(rate.location))
     .sort((a, b) => b.location.length - a.location.length);
   const area = areas.find(rate => normalizeLocation(rate.location) === locality)
     ?? areas.find(rate => text.includes(` ${normalizeLocation(rate.location)} `));
   const state = rates.find(rate => rate.kind === "state" && preferences.deliveryStates?.includes(rate.location)
     && coverage.administrativeArea1 === rate.location);
-  return area?.fee ?? state?.fee;
+  return area?.fee ?? state?.fee ?? fallback;
 }
 
 export function canonicalNigerianState(value?: string | null) {

@@ -119,8 +119,8 @@ export class OwnerPledgeDto {
 }
 
 class DeliveryRateDto {
-  @IsIn(["area", "state"])
-  kind!: "area" | "state";
+  @IsIn(["area", "state", "country"])
+  kind!: "area" | "state" | "country";
 
   @IsString()
   @Length(1, 120)
@@ -134,7 +134,7 @@ class DeliveryRateDto {
 export class UpdateBusinessPreferencesDto {
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(60)
+  @ArrayMaxSize(310)
   @ValidateNested({ each: true })
   @Type(() => DeliveryRateDto)
   deliveryRates?: DeliveryRateDto[];
@@ -208,9 +208,9 @@ export class UpdateBusinessPreferencesDto {
   @IsOptional()
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(40)
+  @ArrayMaxSize(250)
   @IsString({ each: true })
-  @Matches(/^[A-Za-z]{2}$/, { each: true })
+  @Matches(/^(?:[A-Za-z]{2}|WORLDWIDE)$/, { each: true })
   deliveryCountries?: string[];
 
   @IsOptional()

@@ -61,3 +61,34 @@ describe("delivery eligibility", () => {
     expect(customerFulfillmentMethods([])).toEqual(["DELIVERY", "PICKUP"]);
   });
 });
+
+describe("international delivery pricing", () => {
+  const prefs = { deliveryCountries: ["NG", "GH", "WORLDWIDE"], deliveryStates: ["Lagos"], deliveryAreas: ["Victoria"],
+    deliveryRates: [
+      { kind: "country", location: "WORLDWIDE", fee: "25000.00" },
+      { kind: "country", location: "NG", fee: "4000.00" },
+      { kind: "country", location: "GH", fee: "0.00" },
+      { kind: "state", location: "Lagos", fee: "3000.00" },
+      { kind: "area", location: "Victoria", fee: "2000.00" },
+    ] }
+  it("prioritizes area, state, country and then worldwide", () => {
+    const quote = (countryCode: string, administrativeArea1 = "", locality = "") =>
+      quoteDeliveryFee("DELIVERY", prefs, { countryCode, administrativeArea1, locality })
+    expect(quote("NG", "Lagos", "Victoria")).toBe("2000.00")
+    expect(quote("NG", "Lagos")).toBe("3000.00")
+    expect(quote("NG", "Oyo")).toBe("4000.00")
+    expect(quote("gh")).toBe("0.00")
+    expect(quote("CA", "", "Victoria")).toBe("25000.00")
+    expect(quote("")).toBeUndefined()
+  })
+  it("ignores removed destinations, never charges pickup and never treats missing prices as free", () => {
+    const selected = { ...prefs, deliveryCountries: ["NG", "GH"] }
+    expect(quoteDeliveryFee("DELIVERY", selected, { countryCode: "CA" })).toBeUndefined()
+    expect(quoteDeliveryFee("DELIVERY", selected, { countryCode: "NG", administrativeArea1: "Oyo" })).toBeUndefined()
+    expect(quoteDeliveryFee("PICKUP", prefs, { countryCode: "GH" })).toBeUndefined()
+    expect(quoteDeliveryFee("DELIVERY", { ...prefs, deliveryRates: [] }, { countryCode: "CA" })).toBeUndefined()
+    expect(assessDeliveryCoverage({ ...prefs, countryCode: "JP" }).status).toBe("ELIGIBLE")
+    expect(assessDeliveryCoverage({ ...selected, countryCode: "JP" }).status).toBe("OUTSIDE_AREA")
+    expect(assessDeliveryCoverage({ ...prefs, address: "Victoria" }).status).toBe("NEEDS_REVIEW")
+  })
+})
