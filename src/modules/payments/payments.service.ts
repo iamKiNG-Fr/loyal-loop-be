@@ -333,6 +333,9 @@ export class PaymentsService {
       ...updated,
       asset: this.media.protectAsset(updated.asset),
     };
+    if (nextPaid.equals(proof.sale.total)) {
+      await this.messaging.requestReceiptAfterPayment(auth, proof.saleId).catch(() => undefined);
+    }
     const receiptId = updated.sale.receipt?.id;
     if (!receiptId) return { ...protectedUpdated, receiptDelivery: null };
     try {

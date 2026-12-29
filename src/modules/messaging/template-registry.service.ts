@@ -63,6 +63,20 @@ export class TemplateRegistry {
       next: page.meta.next_page_url ? new URL(page.meta.next_page_url).searchParams.get("PageToken") : null };
   }
 
+  private readonly orderApprovals = new Map<string, { expires: number; active: boolean }>();
+
+  async approvedOrderLayout(sid: string) {
+    if (!sidPattern.test(sid)) return false;
+    const cached = this.orderApprovals.get(sid);
+    if (cached && cached.expires > Date.now()) return cached.active;
+    try {
+      const { whatsapp } = await this.get<Approval>("Content/" + sid + "/ApprovalRequests");
+      const active = whatsapp?.status === "approved" && whatsapp.category === "UTILITY";
+      this.orderApprovals.set(sid, { expires: Date.now() + (active ? 900000 : 60000), active });
+      return active;
+    } catch { return false; }
+  }
+
   private receiptApproval?: { expires: number, sid: string | null };
 
   async receiptConfirmationSid(): Promise<string | null> {

@@ -1,5 +1,13 @@
 # WhatsApp copy refresh — Batch 75
 
+## Product-aware order updates
+
+Review the v2 drafts in `whatsapp-order-journey-update-v2.json` and `whatsapp-delivery-confirmation-v2.json` as Utility templates. Keep receipt media unchanged. Slot 1 is the shop, 2 is the item summary, 3 is the status and 4 is the reference. Only the URL template receives slot 5. The outbox keeps the private journey URL in slot 5 for matching inbound replies and the item summary in slot 6 for internal use.
+
+The first release uses an account-keyed pilot identifier for the designated tester. Check Utility approval at runtime before sending v2. Override with TWILIO_ORDER_V2_TEST_PHONE (E.164), TWILIO_ORDER_UPDATE_V2_SID and TWILIO_RECEIPT_CONFIRMATION_V2_SID if needed. The original layouts receive item context in the status text when available. Test with a paid, linked demo order and delivery consent before marking in transit. Check that the button reply records a WhatsApp confirmation and that the seller sees it after returning to Deliveries. Set TWILIO_ORDER_V2_TEST_PHONE to disabled to force the original layouts.
+
+## Earlier guidance
+
 Source: Loyal Loop Issues Google Doc, page 1 report 3, reviewed 14 September 2026.
 
 Messages should read like a useful shop conversation: a short greeting, a factual update, one next action and a separate link or button. Avoid long paragraphs, repeated Loyal Loop labels, vague status claims and phrases such as “stay with the journey”. Keep order references, invitation expiry, quote-reply instructions, verification and STOP/SKIP controls where relevant.

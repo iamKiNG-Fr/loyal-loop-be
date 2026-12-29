@@ -95,40 +95,67 @@ export class TwilioWhatsAppProvider
     return this.mode() === "production" && Boolean(await this.registry?.receiptConfirmationSid());
   }
 
+  // Slot 6 is internal only. Existing Content templates still expect the customer's name in slot 1.
+  private async orderFields(phone: string, variables: Record<string, string>, receipt = false) {
+    const { "6": summary, ...fields } = variables;
+    const pilot = this.config.get<string>("TWILIO_ORDER_V2_TEST_PHONE");
+    const token = this.config.get<string>("TWILIO_AUTH_TOKEN");
+    // Restrict the first rollout to the nominated test recipient without storing their phone in source.
+    const eligible = pilot !== undefined ? normalizeE164(phone) === pilot : token &&
+      createHmac("sha256", token).update("order-v2:" + normalizeE164(phone)).digest("hex") === "7cdbda623f048548c8ea4c08dc82f0a7e7703c8dcf5c432ccd94941b2d983918";
+    const sid = receipt
+      ? this.config.get<string>("TWILIO_RECEIPT_CONFIRMATION_V2_SID", "HX1f4043c02d413226d5c349f2c12007c9")
+      : this.config.get<string>("TWILIO_ORDER_UPDATE_V2_SID", "HX3e2403ce024d34f56b39d343a312702b");
+    if (summary && eligible && sid && await this.registry?.approvedOrderLayout(sid)) {
+      fields["1"] = variables["2"];
+      fields["2"] = summary;
+      fields["3"] = variables["4"];
+      fields["4"] = variables["3"];
+      return { fields, sid };
+    }
+    if (summary) fields["4"] = summary + " — " + fields["4"];
+    return { fields, sid: undefined };
+  }
+
   async sendReceiptRequest(phone: string, variables: Record<string, string>) {
-    const sid = await this.registry?.receiptConfirmationSid();
+    const route = await this.orderFields(phone, variables, true);
+    const sid = route.sid || await this.registry?.receiptConfirmationSid();
     if (!sid) return this.sendDeliveryUpdate(phone, variables);
-    const { "5": link, ...fields } = variables;
+    const { "5": link, ...fields } = route.fields;
     // This dedicated template uses quick replies and has no URL variable.
     return this.sendProductionTemplate(phone, "delivery", fields, sid);
   }
 
-  sendDeliveryUpdate(phone: string, variables: Record<string, string>) {
+  async sendDeliveryUpdate(phone: string, variables: Record<string, string>) {
     if (this.mode() === "sandbox") {
       return this.sendSandboxMessage(
         phone,
         [
           "[LOYAL LOOP DEVELOPMENT SANDBOX]",
           `Hi ${variables["1"] || "there"} 👋`,
+          ...(variables["6"] ? [`*${variables["6"]}*`] : []),
           `${variables["2"] || "Your shop"} has an update.\nOrder ${variables["3"] || "update"}: ${variables["4"] || "Check the latest status below."}`,
           `Track your order:\n${variables["5"] || ""}`,
         ].join("\n\n"),
       );
     }
-    return this.sendProductionTemplate(phone, "delivery", variables);
+    const route = await this.orderFields(phone, variables);
+    return this.sendProductionTemplate(phone, "delivery", route.fields, route.sid);
   }
 
-  sendOrderUpdate(phone: string, variables: Record<string, string>) {
+  async sendOrderUpdate(phone: string, variables: Record<string, string>) {
     if (this.mode() === "sandbox") {
       return this.sendSandboxMessage(phone, [
         "[LOYAL LOOP DEVELOPMENT SANDBOX]",
         `Hi ${variables["1"] || "there"} 👋`,
+        ...(variables["6"] ? [`*${variables["6"]}*`] : []),
         `${variables["2"] || "Your shop"} · Order ${variables["3"] || "update"}`,
         variables["4"] || "The shop is reviewing your request.",
         `View your order:\n${variables["5"] || ""}`,
       ].join("\n\n"));
     }
-    return this.sendProductionTemplate(phone, "delivery", variables, undefined, "order_request");
+    const route = await this.orderFields(phone, variables);
+    return this.sendProductionTemplate(phone, "delivery", route.fields, route.sid, "order_request");
   }
 
   async sendReminder(phone: string, variables: Record<string, string>) {

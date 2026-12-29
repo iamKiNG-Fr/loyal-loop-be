@@ -1,0 +1,25 @@
+{
+  "friendly_name": "loyal_loop_delivery_confirmation_v2",
+  "language": "en",
+  "variables": {
+    "1": "Luna Studio",
+    "2": "2 × Graphic Tee · Black, Baseball Cap",
+    "3": "In transit with Demo Dispatch. Confirm only after your parcel reaches you.",
+    "4": "REQ-2048"
+  },
+  "types": {
+    "twilio/quick-reply": {
+      "body": "📦 *Delivery from {{1}}*\n\n*Items* · {{2}}\n*Status* · {{3}}\n\n_Reference: {{4}}_\n\nNeed help with this delivery? Choose View order.",
+      "actions": [
+        {
+          "title": "I've received it",
+          "id": "ll_received"
+        },
+        {
+          "title": "View order",
+          "id": "ll_view_order"
+        }
+      ]
+    }
+  }
+}

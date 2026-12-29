@@ -668,6 +668,9 @@ export class SalesService {
       await this.valueFeedback.captureIfQualified(tx, auth.businessId, saleId);
       return tx.sale.findUniqueOrThrow({ where: { id: saleId }, include: saleInclude });
     });
+    if (dto.type === "PAYMENT" && updated.paymentStatus === "PAID" && updated.delivery) {
+      await this.messaging.requestReceiptAfterPayment(auth, saleId).catch(() => undefined);
+    }
     return this.protectSale(updated, this.canViewPaymentProofs(auth));
   }
 

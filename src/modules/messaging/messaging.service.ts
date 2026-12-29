@@ -265,12 +265,29 @@ export class MessagingService {
     return { ...delivery, imageAttached: true, receiptId: receipt.id };
   }
 
+  async requestReceiptAfterPayment(auth: OwnerAuthContext, saleId: string) {
+    return this.queueDeliveryUpdate(auth, { saleId });
+  }
+
   async enqueueDelivery(auth: OwnerAuthContext, deliveryId: string) {
+    return this.queueDeliveryUpdate(auth, { id: deliveryId });
+  }
+
+  private async queueDeliveryUpdate(auth: OwnerAuthContext, target: { saleId: string } | { id: string }) {
+    const afterPayment = "saleId" in target;
     const delivery = await this.prisma.delivery.findFirst({
-      where: { id: deliveryId, businessId: auth.businessId },
-      include: { business: true, customer: true, sale: { select: { referenceCode: true, sourceRequest: { select: { referenceCode: true, customerAccountId: true } }, paymentStatus: true } } },
+      where: afterPayment ? {
+        businessId: auth.businessId, saleId: target.saleId, sale: { paymentStatus: "PAID" },
+        OR: [{ status: "IN_TRANSIT", journeyMethod: { in: ["SHOP_DELIVERY", "CUSTOMER_RIDER"] } },
+             { status: "DELIVERED", journeyMethod: "SHOP_DELIVERY" }],
+        issues: { none: { status: "OPEN" } },
+      } : { id: target.id, businessId: auth.businessId },
+      include: { business: true, customer: true, sale: { select: { items: orderItems, referenceCode: true, sourceRequest: { select: { referenceCode: true, customerAccountId: true } }, paymentStatus: true } } },
     });
+    if (afterPayment && (!delivery?.customer.phone ||
+      !(delivery.sale.sourceRequest?.customerAccountId ?? delivery.customer.accountId))) return;
     if (!delivery || !delivery.customer.phone) throw new BadRequestException("Delivery customer needs a WhatsApp phone number");
+    const deliveryId = delivery.id;
     const generated = createOpaqueToken();
     await this.prisma.deliveryShareToken.create({ data: { deliveryId, tokenHash: generated.tokenHash } });
     const appUrl = this.config.get<string>("APP_URL", "https://www.useloyalloop.com").replace(/\/$/, "");
@@ -287,7 +304,8 @@ export class MessagingService {
       "1": delivery.customer.name,
       "2": delivery.business.name,
       "3": delivery.sale.sourceRequest?.referenceCode ?? delivery.sale.referenceCode,
-      "4": deliveryStatusMessage(delivery),
+      "6": orderSummary(delivery.sale.items),
+      "4": afterPayment ? "Payment received. Please confirm only once you have your items." : deliveryStatusMessage(delivery),
       "5": `${appUrl}/delivery/${generated.token}`,
     };
     const quick = pending && !!account && delivery.sale.paymentStatus === "PAID"
@@ -296,9 +314,10 @@ export class MessagingService {
     const templateKey = quick ? "receipt_confirmation" : "delivery";
     const sent = await this.enqueueUtility({
       ...common, templateKey, variables,
-      idempotencyKey: `delivery:${delivery.id}:${delivery.updatedAt.getTime()}`,
+      // A payment doesn't change delivery.updatedAt. Share the paid key with a concurrent stage update.
+      idempotencyKey: `delivery:${delivery.id}:${delivery.updatedAt.getTime()}${pending && delivery.sale.paymentStatus === "PAID" ? ":paid" : ""}`,
     });
-    if (pending && account && sent.status !== "SUPPRESSED") {
+    if (pending && account && delivery.sale.paymentStatus === "PAID" && sent.status !== "SUPPRESSED") {
       const reported = delivery.status === "DELIVERED";
       await this.enqueueUtility({
         ...common, templateKey,
@@ -316,7 +335,7 @@ export class MessagingService {
   async enqueueOrderRequestStatus(orderRequestId: string, existingToken?: string) {
     const request = await this.prisma.orderRequest.findUnique({
       where: { id: orderRequestId },
-      include: { business: true },
+      include: { business: true, items: orderItems },
     });
     if (!request) throw new BadRequestException("Order request is not available");
     const generated = existingToken ? null : createOpaqueToken();
@@ -337,6 +356,7 @@ export class MessagingService {
         "1": request.customerName,
         "2": request.business.name,
         "3": request.referenceCode,
+        "6": orderSummary(request.items),
         "4": orderRequestMessage(request.status, request.cancellationReason),
         "5": `${appUrl}/request/${token}`,
       },
@@ -351,7 +371,7 @@ export class MessagingService {
   ) {
     const request = await this.prisma.orderRequest.findUnique({
       where: { id: orderRequestId },
-      include: { business: true },
+      include: { business: true, items: orderItems },
     });
     if (!request) throw new BadRequestException("Order request is not available");
     const generated = createOpaqueToken();
@@ -371,6 +391,7 @@ export class MessagingService {
         "1": request.customerName,
         "2": request.business.name,
         "3": request.referenceCode,
+        "6": orderSummary(request.items),
         "4": `${asSentence(`The shop couldn’t verify your transfer: ${rejectionReason}`)} Open your order to check the details and submit corrected proof.`,
         "5": `${appUrl}/request/${generated.token}`,
       },
@@ -1050,15 +1071,34 @@ function mapTwilioStatus(status: string) {
   return null;
 }
 
+const orderItems = {
+  select: { name: true, variantName: true, quantity: true },
+  orderBy: { id: "asc" as const },
+};
+
+type OrderLine = { name: string; variantName?: string | null; quantity: number };
+export function orderSummary(items: OrderLine[] = []) {
+  const clean = (s: string) => s.replace(/[\x00-\x1f\x7f*_~\x60{}]+/g, " ").replace(/\s+/g, " ").trim();
+  const labels = items.slice(0, 2).map(item => {
+    const title = clean(item.name) || "Item";
+    const variant = clean(item.variantName ?? "");
+    const text = Array.from(variant ? title + " · " + variant : title);
+    return (item.quantity > 1 ? item.quantity + " × " : "") + text.slice(0, 42).join("") + (text.length > 42 ? "…" : "");
+  });
+  const remaining = items.slice(2).reduce((n, item) => n + item.quantity, 0);
+  return labels.join(", ") + (remaining ? " + " + remaining + " more" : "");
+}
+
 function orderRequestMessage(status: string, cancellationReason: string | null) {
   if (status === "CANCELED") return asSentence(cancellationReason || "This request could not go ahead this time");
-  if (status === "NEEDS_CHANGES") return "The shop has suggested a change. Open your request to see what changed and let them know what works for you.";
+  if (status === "NEEDS_CHANGES") return "Please review the proposed changes to your order.";
   if (status === "ACCEPTED") return "The shop has accepted your request and is checking the final details.";
-  if (status === "CONVERTED") return "Your order is confirmed 🎉 Open it to see your total and what happens next.";
-  return "Your request is with the shop. They’ll check stock and confirm your total and how you’ll get your order.";
+  if (status === "CONVERTED") return "Order confirmed. Your total is ready to review.";
+  return "Request received. We’re checking availability and your total.";
 }
 
 function deliveryStatusMessage(delivery: {
+  sale?: { paymentStatus?: string };
   handoffCodeIssuedAt?: Date | null;
   journeyMethod?: string;
   courierName: string | null;
@@ -1066,24 +1106,30 @@ function deliveryStatusMessage(delivery: {
   courierService: string | null;
   status: string;
 }) {
+  const unpaid = delivery.sale?.paymentStatus === "UNPAID" || delivery.sale?.paymentStatus === "PARTIAL";
   if (delivery.status === "IN_TRANSIT") {
     const service = delivery.courierService || "the shop's delivery team";
     const rider = [delivery.courierName, delivery.courierPhone]
       .filter(Boolean)
       .join(", ");
+    if (unpaid) {
+      const transit = delivery.journeyMethod === "CUSTOMER_RIDER" ? "Handed to your rider" : "In transit with " + service;
+      return transit + (rider ? ". Rider: " + rider : "") + ". You can confirm receipt once payment is recorded.";
+    }
     return delivery.journeyMethod === "CUSTOMER_RIDER"
       ? `Handed to your rider${rider ? `: ${rider}` : ""}. Confirm only after it reaches you.`
       : `In transit with ${service}${rider ? `. Rider: ${rider}` : ""}. ${delivery.handoffCodeIssuedAt ? "Share your private code only after receiving your parcel." : "Confirm receipt only after your parcel reaches you."}`;
   }
   if (delivery.status === "DELIVERED") {
+    if (unpaid) return "The shop reported delivery. You can confirm receipt once payment is recorded.";
     return "The shop reported delivery. Please confirm only if you have received your parcel.";
   }
   if (delivery.status === "CONFIRMED") return "Thanks for confirming your order arrived. Enjoy it!";
   if (delivery.status === "READY_FOR_PICKUP") return delivery.journeyMethod === "SHOP_DELIVERY"
-    ? "Packed and ready for dispatch. Your order page will show the rider details when delivery starts."
+    ? "Packed and ready for dispatch."
     : delivery.journeyMethod === "CUSTOMER_RIDER" ? "Ready for your rider. Add their details on your order page."
-      : "Ready for pickup. Open your order page for the pickup address and private handoff code.";
-  if (delivery.status === "PREPARING") return "The shop is getting your order ready. You’ll find the latest pickup or delivery details on your order page.";
+      : "Ready for pickup. Check the collection address before leaving.";
+  if (delivery.status === "PREPARING") return "We’re preparing your order.";
   if (delivery.status === "AWAITING_PAYMENT") return "Your items are in stock. The transfer details are on your order page. Already sent your proof? The shop will check it.";
   if (delivery.status === "ISSUE") return "The shop needs a moment to sort something out. Open your order to see the update or get in touch.";
   if (delivery.status === "CANCELED") return "This order was canceled. Open the order record for its payment history and contact the shop if you have questions.";

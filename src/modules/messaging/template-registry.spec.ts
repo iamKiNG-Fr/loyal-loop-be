@@ -45,6 +45,14 @@ describe("WhatsApp template routing", () => {
   });
 });
 
+it.each([["approved","UTILITY",true],["approved","MARKETING",false],["pending","UTILITY",false]] as const)("gates pilot messages on %s %s", async (status,category,expected) => {
+  const { registry } = fixture(status);
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({whatsapp:{status,category}})));
+  expect(await registry.approvedOrderLayout(sid)).toBe(expected);
+  expect(await registry.approvedOrderLayout(sid)).toBe(expected);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 it.each(["approved", "pending", "rejected"])("routes receipt buttons only for an approved utility template (%s)", async status => {
   const { registry } = fixture(status);
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ whatsapp: { status, category: "UTILITY" } })));

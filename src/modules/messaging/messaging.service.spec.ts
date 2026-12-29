@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { MessagingService, normalizePhone, verifyTwilioSignature } from "./messaging.service";
+import { MessagingService, orderSummary, normalizePhone, verifyTwilioSignature } from "./messaging.service";
 
 describe("Twilio webhook security", () => {
   it("validates the exact callback URL plus sorted form values", () => {
@@ -93,6 +93,11 @@ describe("WhatsApp consent", () => {
 });
 
 describe("Commerce journey WhatsApp payloads", () => {
+  it("identifies a mixed order without leaking formatting or unbounded names", () => {
+    expect(orderSummary([{name:"*Tee*\n",variantName:"Black",quantity:2},{name:"Cap",quantity:1},{name:"Bag",quantity:3}])).toBe("2 × Tee · Black, Cap + 3 more");
+    expect(orderSummary([{name:"X".repeat(120),quantity:1}])).toHaveLength(43);
+    expect(orderSummary([])).toBe("");
+  });
   it("uses an opaque request journey link and the customer-facing rejection reason", async () => {
     const outboxUpsert = vi.fn().mockResolvedValue({ id: "outbox-1", status: "SUPPRESSED" });
     const shareTokenCreate = vi.fn().mockResolvedValue({ id: "token-1" });
@@ -148,7 +153,7 @@ describe("Commerce journey WhatsApp payloads", () => {
             courierService: "Shop delivery",
             customer: { accountId: "account-1", name: "Ada", phone: "+2348099999999" },
             id: "delivery-1",
-            sale: { referenceCode: "LL-ORDER-1", sourceRequest: { referenceCode: "REQ-ORIGINAL" } },
+            sale: { items: [{name:"Tee",quantity:2}], referenceCode: "LL-ORDER-1", sourceRequest: { referenceCode: "REQ-ORIGINAL" } },
             status: "IN_TRANSIT",
             updatedAt: new Date("2026-08-24T08:00:00.000Z"),
           }),
@@ -170,6 +175,7 @@ describe("Commerce journey WhatsApp payloads", () => {
 
     const create = outboxUpsert.mock.calls[0]?.[0]?.create;
     expect(create.payload["3"]).toBe("REQ-ORIGINAL");
+    expect(create.payload["6"]).toBe("2 × Tee");
     expect(create.payload["4"]).toBe(
       "In transit with Shop delivery. Rider: Tobi, +2348012345678. Confirm receipt only after your parcel reaches you.",
     );
@@ -434,6 +440,34 @@ describe("WhatsApp delivery receipts", () => {
     expect(reminder.idempotencyKey).toBe("receipt-reminder:parcel:" + status);
     expect(reminder.nextAttemptAt.getTime() - now).toBeGreaterThanOrEqual((status === "DELIVERED" ? 2 : 24) * 3600000);
     expect(reminder.nextAttemptAt.getTime() - now).toBeLessThan((status === "DELIVERED" ? 2 : 24) * 3600000 + 5000);
+  });
+
+  it("separates unpaid dispatch from settlement and deduplicates concurrent paid updates", async () => {
+    const parcel = { id:"parcel", status:"IN_TRANSIT", updatedAt:new Date(1000), business:{name:"Shop"},
+      customer:{phone,accountId:"buyer",name:"Ada"}, sale:{referenceCode:"test",paymentStatus:"PARTIAL"} };
+    const findFirst = vi.fn().mockResolvedValue(parcel);
+    const upsert = vi.fn().mockResolvedValue({id:"msg",status:"PENDING"});
+    const db = {delivery:{findFirst}, deliveryShareToken:{create:vi.fn()},messageOutbox:{upsert},
+      messagingConsent:{findUnique:vi.fn().mockResolvedValue({})},messagingSuppression:{findUnique:vi.fn()}};
+    const service = new MessagingService(db as never, utilityConfig() as never,
+      {status:()=>({whatsappMode:"production"}),supportsReceiptRequest:async()=>true} as never,{} as never);
+    const auth = {businessId:"shop",userId:"owner"};
+    await service.enqueueDelivery(auth,"parcel");
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert.mock.calls[0][0].create.payload["4"]).toContain("once payment is recorded");
+    parcel.sale.paymentStatus="PAID";
+    await service.requestReceiptAfterPayment(auth,"sale");
+    expect(findFirst.mock.calls[1][0].where).toMatchObject({businessId:"shop",saleId:"sale",sale:{paymentStatus:"PAID"},
+      OR:[{status:"IN_TRANSIT"},{status:"DELIVERED"}],issues:{none:{status:"OPEN"}}});
+    const sent = upsert.mock.calls.map(([input])=>input.create);
+    expect(sent[1].templateKey).toBe("receipt_confirmation");
+    expect(sent[1].idempotencyKey).not.toBe(sent[0].idempotencyKey);
+    expect(sent[1].payload["4"]).toContain("Payment received");
+    await service.enqueueDelivery(auth,"parcel");
+    expect(upsert.mock.calls[3][0].create.idempotencyKey).toBe(sent[1].idempotencyKey);
+    findFirst.mockResolvedValueOnce(null);
+    await service.requestReceiptAfterPayment(auth,"closed");
+    expect(upsert).toHaveBeenCalledTimes(5);
   });
 
   it("drops a reminder once the delivery leaves its original stage", async () => {

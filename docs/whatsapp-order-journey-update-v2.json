@@ -1,0 +1,23 @@
+{
+  "friendly_name": "loyal_loop_order_journey_update_v2",
+  "language": "en",
+  "variables": {
+    "1": "Luna Studio",
+    "2": "2 × Graphic Tee · Black, Baseball Cap",
+    "3": "Packed and ready for dispatch.",
+    "4": "REQ-2048",
+    "5": "delivery/sample"
+  },
+  "types": {
+    "twilio/call-to-action": {
+      "body": "📦 *Order update from {{1}}*\n\n*Items* · {{2}}\n*Status* · {{3}}\n\n_Reference: {{4}}_\n\nView your order for details or to contact the shop.",
+      "actions": [
+        {
+          "type": "URL",
+          "title": "View order",
+          "url": "https://www.useloyalloop.com/{{5}}"
+        }
+      ]
+    }
+  }
+}

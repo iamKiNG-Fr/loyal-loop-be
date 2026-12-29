@@ -5,6 +5,28 @@ import type { TemplateRegistry } from "./template-registry.service";
 import { TwilioWhatsAppProvider } from "./twilio-whatsapp.provider";
 
 describe("TwilioWhatsAppProvider modes", () => {
+  it("keeps the new layouts on the test phone and private links out of quick replies", async () => {
+    const values = { ...productionValues(), TWILIO_ORDER_V2_TEST_PHONE: "+2348012345678",
+      TWILIO_ORDER_UPDATE_V2_SID: "HX" + "7".repeat(32), TWILIO_RECEIPT_CONFIRMATION_V2_SID: "HX" + "8".repeat(32) };
+    const fetchMock = successfulMessageFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const p = new TwilioWhatsAppProvider(config(values), { approvedOrderLayout: async () => true, active: async () => null } as unknown as TemplateRegistry);
+    const fields = {"1":"Ada","2":"Shop","3":"REQ-123","4":"Packed.","5":"https://www.useloyalloop.com/delivery/private","6":"2 × Tee"};
+    await p.sendDeliveryUpdate(values.TWILIO_ORDER_V2_TEST_PHONE, fields);
+    await p.sendReceiptRequest(values.TWILIO_ORDER_V2_TEST_PHONE, fields);
+    await p.sendDeliveryUpdate("+2348012345679", fields);
+    const body = (i:number) => requestBody(fetchMock,i);
+    const vars = (i:number) => JSON.parse(body(i).get("ContentVariables")!);
+    expect(body(0).get("ContentSid")).toBe(values.TWILIO_ORDER_UPDATE_V2_SID);
+    expect(vars(0)).toEqual({"1":"Shop","2":"2 × Tee","3":"Packed.","4":"REQ-123","5":"delivery/private"});
+    expect(body(1).get("ContentSid")).toBe(values.TWILIO_RECEIPT_CONFIRMATION_V2_SID);
+    expect(vars(1)).toEqual({"1":"Shop","2":"2 × Tee","3":"Packed.","4":"REQ-123"});
+    expect(body(2).get("ContentSid")).toBe(values.TWILIO_DELIVERY_CONTENT_SID);
+    expect(vars(2)["1"]).toBe("Ada");
+    expect(vars(2)["4"]).toContain("2 × Tee");
+    expect(vars(2)["6"]).toBeUndefined();
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
