@@ -9,7 +9,7 @@
   },
   "types": {
     "twilio/quick-reply": {
-      "body": "Hi {{1}}, here’s an update from {{2}} about order {{3}}. {{4}} Only confirm after you have your parcel.",
+      "body": "Hi {{1}}, here’s an update from {{2}} about order {{3}}.\n\n{{4}}\n\nIf you haven’t received your parcel, choose View order for details or to report an issue.",
       "actions": [
         { "title": "I've received it", "id": "ll_received" },
         { "title": "View order", "id": "ll_view_order" }

@@ -91,8 +91,13 @@ export class TwilioWhatsAppProvider
     return this.sendProductionReceiptTemplate(phone, variables);
   }
 
-  sendReceiptRequest(phone: string, variables: Record<string, string>) {
-    const sid = this.config.getOrThrow<string>("TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID");
+  async supportsReceiptRequest() {
+    return this.mode() === "production" && Boolean(await this.registry?.receiptConfirmationSid());
+  }
+
+  async sendReceiptRequest(phone: string, variables: Record<string, string>) {
+    const sid = await this.registry?.receiptConfirmationSid();
+    if (!sid) return this.sendDeliveryUpdate(phone, variables);
     const { "5": link, ...fields } = variables;
     // This dedicated template uses quick replies and has no URL variable.
     return this.sendProductionTemplate(phone, "delivery", fields, sid);

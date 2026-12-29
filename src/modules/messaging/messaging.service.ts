@@ -291,8 +291,8 @@ export class MessagingService {
       "5": `${appUrl}/delivery/${generated.token}`,
     };
     const quick = pending && !!account && delivery.sale.paymentStatus === "PAID"
-      && /^HX[0-9a-f]{32}$/i.test(this.config.get<string>("TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID") || "")
-      && this.whatsapp.status().whatsappMode === "production";
+      && this.whatsapp.status().whatsappMode === "production"
+      && await this.whatsapp.supportsReceiptRequest?.();
     const templateKey = quick ? "receipt_confirmation" : "delivery";
     const sent = await this.enqueueUtility({
       ...common, templateKey, variables,

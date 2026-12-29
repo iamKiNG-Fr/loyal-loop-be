@@ -63,6 +63,24 @@ export class TemplateRegistry {
       next: page.meta.next_page_url ? new URL(page.meta.next_page_url).searchParams.get("PageToken") : null };
   }
 
+  private receiptApproval?: { expires: number, sid: string | null };
+
+  async receiptConfirmationSid(): Promise<string | null> {
+    const configured = this.config.get<string>("TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID");
+    if (configured !== undefined) return sidPattern.test(configured) ? configured : null;
+    if (this.receiptApproval && this.receiptApproval.expires > Date.now()) return this.receiptApproval.sid;
+    const sid = "HX7f3a24d50f42ac49145244fbff5aa7b1";
+    try {
+      // Check the account actually owns this approved utility template before using it.
+      const approval = await this.get<Approval>("Content/" + sid + "/ApprovalRequests");
+      const active = approval.whatsapp?.status === "approved" && approval.whatsapp.category === "UTILITY";
+      this.receiptApproval = { expires: Date.now() + 15 * 60000, sid: active ? sid : null };
+    } catch {
+      this.receiptApproval = { expires: Date.now() + 60000, sid: null };
+    }
+    return this.receiptApproval.sid;
+  }
+
   async preview(key: string, sid: string) {
     const event = eventKey(key);
     if (!sidPattern.test(sid)) throw new BadRequestException("Enter a valid Twilio Content SID starting with HX.");

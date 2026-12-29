@@ -426,7 +426,7 @@ describe("WhatsApp delivery receipts", () => {
       messagingConsent: { findUnique: vi.fn().mockResolvedValue({}) }, messagingSuppression: { findUnique: vi.fn() },
     };
     const config = { get: (key: string) => key === "TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID" ? "HX" + "1".repeat(32) : utilityConfig().get(key) };
-    const service = new MessagingService(db as never, config as never, { status: () => ({whatsappMode:"production"}) } as never, {} as never);
+    const service = new MessagingService(db as never, config as never, { status: () => ({whatsappMode:"production"}), supportsReceiptRequest: async () => true } as never, {} as never);
     const now = Date.now();
     await service.enqueueDelivery({businessId:"shop", userId:"owner"}, "parcel");
     const reminder = upsert.mock.calls[1][0].create;

@@ -44,3 +44,12 @@ describe("WhatsApp template routing", () => {
     expect(await registry.preview("receipt", sid)).toMatchObject({ canActivate: false, errors: expect.arrayContaining([expect.stringContaining("private link"), expect.stringContaining("signed receipt")]) });
   });
 });
+
+it.each(["approved", "pending", "rejected"])("routes receipt buttons only for an approved utility template (%s)", async status => {
+  const { registry } = fixture(status);
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ whatsapp: { status, category: "UTILITY" } })));
+  const result = await registry.receiptConfirmationSid();
+  expect(Boolean(result)).toBe(status === "approved");
+  expect(await registry.receiptConfirmationSid()).toBe(result);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
