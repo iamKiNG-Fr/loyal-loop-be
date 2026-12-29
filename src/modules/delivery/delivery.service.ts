@@ -93,6 +93,12 @@ export class DeliveryService {
     private readonly media: MediaService,
   ) {}
 
+  onModuleInit() {
+    this.messaging.registerReceiptHandler(async (account, token) => {
+      await this.confirm(account, token, "WhatsApp");
+    });
+  }
+
   async list(auth: OwnerAuthContext) {
     const deliveries = await this.prisma.delivery.findMany({
       where: { businessId: auth.businessId },
@@ -210,7 +216,7 @@ export class DeliveryService {
         }
       }
       const updated = await tx.delivery.update({
-        where: { id: deliveryId },
+        where: { id: deliveryId, status: delivery.status },
         data: {
           status: dto.status,
           trackingUrl: optionalText(dto.trackingUrl),
@@ -230,6 +236,7 @@ export class DeliveryService {
               : undefined,
           handoffCodeIssuedAt:
             customerHandoffCodeAvailable(method, dto.status) && !delivery.handoffCodeIssuedAt
+              && (method === "CUSTOMER_PICKUP" || (dto.status === "IN_TRANSIT" && dto.offerHandoffCode === true))
               ? new Date()
               : undefined,
           riderDetailsAddedAt:
@@ -264,7 +271,7 @@ export class DeliveryService {
           saleId: delivery.saleId,
           deliveryId,
           type: "DELIVERY_STATUS_UPDATED",
-          title: `Delivery moved to ${dto.status.toLowerCase().replaceAll("_", " ")}`,
+          title: dto.status === "DELIVERED" ? "Shop reported delivery · awaiting customer confirmation" : `Delivery moved to ${dto.status.toLowerCase().replaceAll("_", " ")}`,
           description: dto.note?.trim(),
           awardTrust: false,
         },
@@ -319,7 +326,7 @@ export class DeliveryService {
     const delivery = await this.assertOwned(auth.businessId, deliveryId);
     const allowed = delivery.journeyMethod === "CUSTOMER_PICKUP"
       ? delivery.status === "READY_FOR_PICKUP"
-      : delivery.journeyMethod === "SHOP_DELIVERY" && delivery.status === "DELIVERED";
+      : delivery.journeyMethod === "SHOP_DELIVERY" && customerHandoffCodeAvailable(delivery.journeyMethod, delivery.status);
     if (!allowed || !delivery.handoffCodeIssuedAt) {
       throw new BadRequestException("A handoff code is not expected at this step");
     }
@@ -358,6 +365,7 @@ export class DeliveryService {
       });
     return {
       ...sanitizePublicDelivery(this.protectDelivery(record)),
+      directReceipt: record.journeyMethod === "SHOP_DELIVERY",
       rentals: record.sale.items.some(item => item.rentalStartAt) ? await this.rentalItems(record.saleId) : [],
       refunds: (record.sale.payments || []).filter(payment => payment.type === "REFUND").map(payment => ({
         id: payment.id, amount: payment.amount, createdAt: payment.createdAt,
@@ -369,7 +377,7 @@ export class DeliveryService {
     };
   }
 
-  async confirm(customerAccountId: string, token: string) {
+  async confirm(customerAccountId: string, token: string, source: "WhatsApp" | "web" = "web") {
     const delivery = await this.findByToken(customerAccountId, token);
     if (delivery.status === "CONFIRMED") {
       const confirmed = await this.prisma.delivery.findUniqueOrThrow({
@@ -380,7 +388,7 @@ export class DeliveryService {
     }
     const canConfirm = delivery.journeyMethod === "CUSTOMER_RIDER"
       ? delivery.status === "IN_TRANSIT"
-      : delivery.status === "DELIVERED";
+      : delivery.journeyMethod === "SHOP_DELIVERY" && customerHandoffCodeAvailable(delivery.journeyMethod, delivery.status);
     if (!canConfirm) {
       throw new BadRequestException("The merchant must complete the handoff step first");
     }
@@ -390,11 +398,12 @@ export class DeliveryService {
         where: { id: delivery.id, status: delivery.status, sale: { paymentStatus: "PAID" } },
         data: {
           status: "CONFIRMED",
+          ...(delivery.status === "IN_TRANSIT" && delivery.journeyMethod === "SHOP_DELIVERY" ? { deliveredAt: new Date() } : {}),
           confirmedAt: new Date(),
           events: {
             create: {
               status: "CONFIRMED",
-              note: "Customer confirmed delivery",
+              note: source === "WhatsApp" ? "Customer confirmed receipt on WhatsApp" : "Customer confirmed delivery",
             },
           },
         },
@@ -407,7 +416,7 @@ export class DeliveryService {
           saleId: delivery.saleId,
           deliveryId: delivery.id,
           type: "DELIVERY_CONFIRMED",
-          title: "Customer confirmed delivery",
+          title: source === "WhatsApp" ? "Customer confirmed receipt on WhatsApp" : "Customer confirmed delivery",
         },
         tx,
       );
@@ -576,7 +585,7 @@ export class DeliveryService {
     const item = await this.prisma.saleItem.findFirst({ where: { id: itemId, saleId: delivery.saleId, rentalStartAt: { not: null } }, include: { sale: true } });
     if (!item) throw new NotFoundException("Rental not found");
     const ready = delivery.journeyMethod === "CUSTOMER_PICKUP" ? delivery.status === "READY_FOR_PICKUP"
-      : delivery.journeyMethod === "CUSTOMER_RIDER" ? delivery.status === "IN_TRANSIT" : delivery.status === "DELIVERED";
+      : delivery.journeyMethod === "CUSTOMER_RIDER" ? delivery.status === "IN_TRANSIT" : delivery.journeyMethod === "SHOP_DELIVERY" && customerHandoffCodeAvailable(delivery.journeyMethod, delivery.status);
     if (!ready || item.sale.status === "CANCELED" || item.sale.paymentStatus !== "PAID") throw new BadRequestException("Complete payment and wait for the rental handoff before adding your receipt photo");
     return { delivery, item };
   }
@@ -696,6 +705,7 @@ export class DeliveryService {
         data: {
           status: "CONFIRMED",
           confirmedAt: new Date(),
+          ...(delivery.status === "IN_TRANSIT" ? { deliveredAt: new Date() } : {}),
           handedOffAt: new Date(),
           events: { create: { actorId, status: "CONFIRMED", note } },
         },
@@ -737,6 +747,8 @@ export class DeliveryService {
     if (!("handoffAsset" in delivery)) return delivery;
     return {
       ...delivery,
+      optionalHandoff: true,
+      directReceipt: "journeyMethod" in delivery && delivery.journeyMethod === "SHOP_DELIVERY",
       handoffAsset: delivery.handoffAsset
         ? this.media.protectAsset(delivery.handoffAsset)
         : null,

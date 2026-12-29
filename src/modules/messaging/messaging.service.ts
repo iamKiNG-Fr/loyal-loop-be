@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  NotFoundException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -140,6 +141,12 @@ export class MessagingService {
     return this.consentState(customerAccountId);
   }
 
+  private confirmReceipt?: (account: string, token: string) => Promise<void>;
+
+  registerReceiptHandler(handler: (account: string, token: string) => Promise<void>) {
+    this.confirmReceipt = handler;
+  }
+
   async enqueueUtility(input: {
     customerAccountId?: string;
     recipientUserId?: string;
@@ -151,6 +158,7 @@ export class MessagingService {
     context?: MessageContext;
     idempotencyKey: string;
     awaitDelivery?: boolean;
+    scheduledAt?: Date;
   }) {
     const phone = normalizePhone(input.phone);
     const phoneHash = this.phoneHash(phone);
@@ -175,6 +183,7 @@ export class MessagingService {
           ...(input.context ? { _context: input.context } : {}),
         },
         idempotencyKey: input.idempotencyKey,
+        nextAttemptAt: input.scheduledAt,
         status: permitted ? "PENDING" : "SUPPRESSED",
         lastError: permitted ? null : "Consent missing, revoked, or recipient suppressed",
       },
@@ -187,7 +196,7 @@ export class MessagingService {
     let status = record.status;
     if (
       record.status === "PENDING" &&
-      input.templateKey !== "founding_access" &&
+      !input.scheduledAt && input.templateKey !== "founding_access" &&
       this.whatsappEnabled()
     ) {
       if (input.awaitDelivery) status = await this.processOne(record.id);
@@ -259,27 +268,49 @@ export class MessagingService {
   async enqueueDelivery(auth: OwnerAuthContext, deliveryId: string) {
     const delivery = await this.prisma.delivery.findFirst({
       where: { id: deliveryId, businessId: auth.businessId },
-      include: { business: true, customer: true, sale: { select: { referenceCode: true, sourceRequest: { select: { referenceCode: true } } } } },
+      include: { business: true, customer: true, sale: { select: { referenceCode: true, sourceRequest: { select: { referenceCode: true, customerAccountId: true } }, paymentStatus: true } } },
     });
     if (!delivery || !delivery.customer.phone) throw new BadRequestException("Delivery customer needs a WhatsApp phone number");
     const generated = createOpaqueToken();
     await this.prisma.deliveryShareToken.create({ data: { deliveryId, tokenHash: generated.tokenHash } });
     const appUrl = this.config.get<string>("APP_URL", "https://www.useloyalloop.com").replace(/\/$/, "");
-    return this.enqueueUtility({
+    const account = delivery.sale.sourceRequest?.customerAccountId ?? delivery.customer.accountId ?? undefined;
+    const pending = ["IN_TRANSIT", "DELIVERED"].includes(delivery.status);
+    const common = {
       businessId: auth.businessId,
-      customerAccountId: delivery.customer.accountId ?? undefined,
+      customerAccountId: account,
       phone: delivery.customer.phone,
-      purpose: "DELIVERY",
-      templateKey: "delivery",
-      variables: {
-        "1": delivery.customer.name,
-        "2": delivery.business.name,
-        "3": delivery.sale.sourceRequest?.referenceCode ?? delivery.sale.referenceCode,
-        "4": deliveryStatusMessage(delivery),
-        "5": `${appUrl}/delivery/${generated.token}`,
-      },
+      purpose: "DELIVERY" as const,
+      context: { deliveryId, stage: delivery.status },
+    };
+    const variables = {
+      "1": delivery.customer.name,
+      "2": delivery.business.name,
+      "3": delivery.sale.sourceRequest?.referenceCode ?? delivery.sale.referenceCode,
+      "4": deliveryStatusMessage(delivery),
+      "5": `${appUrl}/delivery/${generated.token}`,
+    };
+    const quick = pending && !!account && delivery.sale.paymentStatus === "PAID"
+      && /^HX[0-9a-f]{32}$/i.test(this.config.get<string>("TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID") || "")
+      && this.whatsapp.status().whatsappMode === "production";
+    const templateKey = quick ? "receipt_confirmation" : "delivery";
+    const sent = await this.enqueueUtility({
+      ...common, templateKey, variables,
       idempotencyKey: `delivery:${delivery.id}:${delivery.updatedAt.getTime()}`,
     });
+    if (pending && account && sent.status !== "SUPPRESSED") {
+      const reported = delivery.status === "DELIVERED";
+      await this.enqueueUtility({
+        ...common, templateKey,
+        context: { ...common.context, reminder: "yes" },
+        variables: { ...variables, "4": reported
+          ? "The shop reported delivery. Have you received your parcel?"
+          : "Your parcel was dispatched. Have you received it yet?" },
+        idempotencyKey: `receipt-reminder:${delivery.id}:${delivery.status}`,
+        scheduledAt: new Date(Date.now() + (reported ? 2 : 24) * 3600000),
+      });
+    }
+    return sent;
   }
 
   async enqueueOrderRequestStatus(orderRequestId: string, existingToken?: string) {
@@ -479,6 +510,15 @@ export class MessagingService {
     });
   }
 
+  async processReceiptReminders(now: Date) {
+    if (!this.whatsappEnabled()) return;
+    const rows = await this.prisma.messageOutbox.findMany({
+      where: { idempotencyKey: { startsWith: "receipt-reminder:" }, status: { in: ["PENDING", "FAILED"] }, nextAttemptAt: { lte: now } },
+      orderBy: { nextAttemptAt: "asc" }, take: 25, select: { id: true },
+    });
+    for (const row of rows) await this.processOne(row.id);
+  }
+
   async processDue(limit = 25) {
     this.assertWorkerEnabled();
     const due = await this.prisma.messageOutbox.findMany({
@@ -504,6 +544,25 @@ export class MessagingService {
     this.assertWorkerEnabled();
     const outbox = await this.prisma.messageOutbox.findUniqueOrThrow({ where: { id } });
     if (!["PENDING", "FAILED"].includes(outbox.status)) return outbox.status;
+    if (outbox.nextAttemptAt > new Date()) return outbox.status;
+    const context = messageContext(outbox.payload);
+    if (context?.deliveryId && (context.reminder || outbox.templateKey === "receipt_confirmation")) {
+      const current = await this.prisma.delivery.findFirst({
+        where: { id: context.deliveryId, businessId: outbox.businessId ?? undefined,
+          status: { in: ["IN_TRANSIT", "DELIVERED"] }, sale: { paymentStatus: "PAID" },
+          issues: { none: { status: "OPEN" } } },
+        select: { status: true, customer: { select: { phone: true } } },
+      });
+      const recipient = outbox.customerAccountId && await this.prisma.customerAccount.findUnique({
+        where: { id: outbox.customerAccountId }, select: { phone: true },
+      });
+      if (!recipient || !recipient.phone || this.phoneHash(recipient.phone) !== this.phoneHash(outbox.toAddress) ||
+          !current?.customer.phone || current.status !== context.stage ||
+          this.phoneHash(current.customer.phone) !== this.phoneHash(outbox.toAddress)) {
+        await this.prisma.messageOutbox.update({ where: { id }, data: { status: "SUPPRESSED", lastError: "Receipt request no longer applicable" } });
+        return "SUPPRESSED";
+      }
+    }
     const eligibility = this.whatsapp.recipientEligibility(outbox.toAddress);
     if (!eligibility.allowed) {
       await this.prisma.$transaction([
@@ -546,7 +605,11 @@ export class MessagingService {
       return "SUPPRESSED";
     }
     await this.assertDailyCap();
-    await this.prisma.messageOutbox.update({ where: { id }, data: { status: "PROCESSING" } });
+    const claimed = await this.prisma.messageOutbox.updateMany({
+      where: { id, status: outbox.status, nextAttemptAt: { lte: new Date() } },
+      data: { status: "PROCESSING" },
+    });
+    if (!claimed.count) return "PROCESSING";
 
     try {
       const variables = await this.messageVariables(outbox);
@@ -667,7 +730,9 @@ export class MessagingService {
           where: { phoneHash: this.phoneHash(values.From) },
         });
       } else {
-        await this.captureCustomerMemoryReply(values);
+        if (values.ButtonPayload === "ll_received" || values.ButtonPayload === "ll_view_order") {
+          await this.captureReceiptReply(values);
+        } else await this.captureCustomerMemoryReply(values);
       }
 
       if (sid && values.MessageStatus) {
@@ -690,6 +755,36 @@ export class MessagingService {
         data: { processedAt: null },
       });
       throw error;
+    }
+  }
+
+  private async captureReceiptReply(values: WebhookValues) {
+    const from = values.From?.trim();
+    if (!from?.startsWith("whatsapp:") || !values.MessageSid) return;
+    if (!values.OriginalRepliedMessageSid) {
+      await this.sendInboundAcknowledgement(from, "We could not match this reply to an order. Please open your order page.");
+      return;
+    }
+    const original = await this.prisma.messageOutbox.findFirst({
+      where: { providerReference: values.OriginalRepliedMessageSid, templateKey: "receipt_confirmation", purpose: "DELIVERY" },
+      include: { customerAccount: { select: { phone: true } } },
+    });
+    if (!original?.customerAccountId || !original.customerAccount?.phone ||
+        this.phoneHash(original.toAddress) !== this.phoneHash(from) ||
+        this.phoneHash(original.customerAccount.phone) !== this.phoneHash(from)) return;
+    const link = messageVariables(original.payload)["5"];
+    const token = link?.split("/delivery/")[1];
+    if (!token || !this.confirmReceipt) return;
+    if (values.ButtonPayload === "ll_view_order") {
+      await this.sendInboundAcknowledgement(from, "View your order: " + link);
+      return;
+    }
+    try {
+      await this.confirmReceipt(original.customerAccountId, token);
+      await this.sendInboundAcknowledgement(from, "Thanks! Your receipt of the parcel is confirmed.");
+    } catch (error) {
+      if (!(error instanceof BadRequestException || error instanceof NotFoundException)) throw error;
+      await this.sendInboundAcknowledgement(from, "We could not confirm this delivery. Check your order and any outstanding payment or rental photos: " + link);
     }
   }
 
@@ -791,6 +886,9 @@ export class MessagingService {
   ) {
     if (templateKey === "receipt") {
       return this.whatsapp.sendReceipt(to, variables);
+    }
+    if (templateKey === "receipt_confirmation" && this.whatsapp.sendReceiptRequest) {
+      return this.whatsapp.sendReceiptRequest(to, variables);
     }
     if (templateKey === "delivery") {
       return this.whatsapp.sendDeliveryUpdate(to, variables);
@@ -961,6 +1059,7 @@ function orderRequestMessage(status: string, cancellationReason: string | null) 
 }
 
 function deliveryStatusMessage(delivery: {
+  handoffCodeIssuedAt?: Date | null;
   journeyMethod?: string;
   courierName: string | null;
   courierPhone: string | null;
@@ -973,11 +1072,11 @@ function deliveryStatusMessage(delivery: {
       .filter(Boolean)
       .join(", ");
     return delivery.journeyMethod === "CUSTOMER_RIDER"
-      ? `Handed to your rider${rider ? `: ${rider}` : ""}. Confirm on your order page after it reaches you.`
-      : `In transit with ${service}${rider ? `. Rider: ${rider}` : ""}. Open your order page for the private handoff code. Share it only after receiving your package.`;
+      ? `Handed to your rider${rider ? `: ${rider}` : ""}. Confirm only after it reaches you.`
+      : `In transit with ${service}${rider ? `. Rider: ${rider}` : ""}. ${delivery.handoffCodeIssuedAt ? "Share your private code only after receiving your parcel." : "Confirm receipt only after your parcel reaches you."}`;
   }
   if (delivery.status === "DELIVERED") {
-    return "The rider has arrived. Confirm on your order page or share your private handoff code only after your package is safely with you.";
+    return "The shop reported delivery. Please confirm only if you have received your parcel.";
   }
   if (delivery.status === "CONFIRMED") return "Thanks for confirming your order arrived. Enjoy it!";
   if (delivery.status === "READY_FOR_PICKUP") return delivery.journeyMethod === "SHOP_DELIVERY"

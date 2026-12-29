@@ -1,5 +1,6 @@
 import { Type } from "class-transformer";
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsNumber,
@@ -16,6 +17,10 @@ import {
 } from "../../../generated/prisma/client";
 
 export class UpdateDeliveryDto {
+  @IsOptional()
+  @IsBoolean()
+  offerHandoffCode?: boolean;
+
   @IsEnum(DeliveryStatus)
   status!: DeliveryStatus;
 

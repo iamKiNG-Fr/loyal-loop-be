@@ -171,7 +171,7 @@ describe("Commerce journey WhatsApp payloads", () => {
     const create = outboxUpsert.mock.calls[0]?.[0]?.create;
     expect(create.payload["3"]).toBe("REQ-ORIGINAL");
     expect(create.payload["4"]).toBe(
-      "In transit with Shop delivery. Rider: Tobi, +2348012345678. Open your order page for the private handoff code. Share it only after receiving your package.",
+      "In transit with Shop delivery. Rider: Tobi, +2348012345678. Confirm receipt only after your parcel reaches you.",
     );
     expect(create.payload["5"]).toMatch(/^https:\/\/www\.useloyalloop\.com\/delivery\/[A-Za-z0-9_-]+$/);
   });
@@ -385,3 +385,69 @@ function webhookSignature(values: Record<string, string | undefined>) {
     .update(signed)
     .digest("base64");
 }
+
+describe("WhatsApp delivery receipts", () => {
+  const phone = "+2348012345678";
+  it.each(["ll_received", "ll_view_order", "other-sender", "no-parent"])("binds %s to the original delivery and sender", async variant => {
+    const confirm = vi.fn();
+    const sendMessage = vi.fn();
+    const db = {
+      messagingWebhookEvent: {
+        upsert: vi.fn().mockResolvedValue({ id: "event" }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      messageOutbox: { findFirst: vi.fn().mockResolvedValue({
+        toAddress: phone, customerAccountId: "buyer", customerAccount: { phone },
+        payload: { "5": "https://www.useloyalloop.com/delivery/order-token" },
+      }) },
+    };
+    const service = new MessagingService(db as never, webhookConfig() as never, { sendMessage } as never, {} as never);
+    service.registerReceiptHandler(confirm);
+    const values = {
+      From: "whatsapp:" + (variant === "other-sender" ? "+2348099999999" : phone),
+      MessageSid: "SMin", ButtonPayload: variant === "ll_view_order" ? variant : "ll_received",
+      OriginalRepliedMessageSid: variant === "no-parent" ? "" : "SMout",
+    };
+    await service.handleTwilioWebhook(webhookSignature(values), values);
+    if (variant === "ll_received") expect(confirm).toHaveBeenCalledWith("buyer", "order-token");
+    else expect(confirm).not.toHaveBeenCalled();
+    if (variant === "other-sender") expect(sendMessage).not.toHaveBeenCalled();
+    if (variant === "ll_view_order") expect(sendMessage).toHaveBeenCalledWith(values.From, expect.stringContaining("/delivery/order-token"));
+  });
+
+  it.each(["IN_TRANSIT", "DELIVERED"])("schedules a deferred, stage-specific reminder for %s", async status => {
+    const upsert = vi.fn().mockResolvedValue({ id: "out", status: "PENDING" });
+    const db = {
+      delivery: { findFirst: vi.fn().mockResolvedValue({
+        id: "parcel", status, updatedAt: new Date(), customer: { accountId: "buyer", phone, name: "Ada" },
+        business: { name: "Shop" }, sale: { paymentStatus: "PAID", referenceCode: "ref" },
+      }) },
+      deliveryShareToken: { create: vi.fn() }, messageOutbox: { upsert },
+      messagingConsent: { findUnique: vi.fn().mockResolvedValue({}) }, messagingSuppression: { findUnique: vi.fn() },
+    };
+    const config = { get: (key: string) => key === "TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID" ? "HX" + "1".repeat(32) : utilityConfig().get(key) };
+    const service = new MessagingService(db as never, config as never, { status: () => ({whatsappMode:"production"}) } as never, {} as never);
+    const now = Date.now();
+    await service.enqueueDelivery({businessId:"shop", userId:"owner"}, "parcel");
+    const reminder = upsert.mock.calls[1][0].create;
+    expect(reminder.templateKey).toBe("receipt_confirmation");
+    expect(reminder.idempotencyKey).toBe("receipt-reminder:parcel:" + status);
+    expect(reminder.nextAttemptAt.getTime() - now).toBeGreaterThanOrEqual((status === "DELIVERED" ? 2 : 24) * 3600000);
+    expect(reminder.nextAttemptAt.getTime() - now).toBeLessThan((status === "DELIVERED" ? 2 : 24) * 3600000 + 5000);
+  });
+
+  it("drops a reminder once the delivery leaves its original stage", async () => {
+    const db = {
+      messageOutbox: {
+        findUniqueOrThrow: vi.fn().mockResolvedValue({ status: "PENDING", customerAccountId: "buyer", toAddress: phone,
+          payload: { _context: { reminder: "yes", stage: "IN_TRANSIT", deliveryId: "parcel" } } }),
+        update: vi.fn(),
+      },
+      delivery: { findFirst: vi.fn().mockResolvedValue({status:"DELIVERED",customer:{phone}}) },
+      customerAccount: {findUnique: vi.fn().mockResolvedValue({phone})},
+    };
+    const config = { get: (key: string) => key === "TWILIO_WHATSAPP_ENABLED" ? "true" : key === "TWILIO_WHATSAPP_KILL_SWITCH" ? "false" : utilityConfig().get(key) };
+    const service = new MessagingService(db as never, config as never, { status: () => ({whatsappMode:"sandbox"}) } as never, {} as never);
+    await expect(service.processOne("reminder")).resolves.toBe("SUPPRESSED");
+  });
+});

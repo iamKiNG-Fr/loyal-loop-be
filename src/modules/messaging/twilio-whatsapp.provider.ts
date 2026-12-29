@@ -91,6 +91,13 @@ export class TwilioWhatsAppProvider
     return this.sendProductionReceiptTemplate(phone, variables);
   }
 
+  sendReceiptRequest(phone: string, variables: Record<string, string>) {
+    const sid = this.config.getOrThrow<string>("TWILIO_RECEIPT_CONFIRMATION_CONTENT_SID");
+    const { "5": link, ...fields } = variables;
+    // This dedicated template uses quick replies and has no URL variable.
+    return this.sendProductionTemplate(phone, "delivery", fields, sid);
+  }
+
   sendDeliveryUpdate(phone: string, variables: Record<string, string>) {
     if (this.mode() === "sandbox") {
       return this.sendSandboxMessage(
@@ -303,7 +310,7 @@ export class TwilioWhatsAppProvider
   ) {
     this.assertMessagingEnabled();
     this.assertRecipientEligible(phone);
-    const contentVariables = template === "delivery"
+    const contentVariables = template === "delivery" && variables["5"]
       ? { ...variables, "5": this.templateUrlSuffix(variables["5"]) }
       : template === "founding_access"
         ? { ...variables, "3": this.templateUrlSuffix(variables["3"]) }

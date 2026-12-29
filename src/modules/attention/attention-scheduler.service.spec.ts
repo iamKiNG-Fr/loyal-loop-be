@@ -44,7 +44,7 @@ describe("product launch reminders", () => {
       { businessPreferences: { findMany: vi.fn().mockResolvedValue([]) }, product: { findMany: productFindMany } } as never,
       { get: vi.fn((key: string, fallback?: string) => key === "APP_URL" ? "https://www.useloyalloop.com" : fallback) } as never,
       {} as never,
-      { enqueueProductLaunch } as never,
+      { enqueueProductLaunch, processReceiptReminders: vi.fn() } as never,
       {} as never,
     );
 

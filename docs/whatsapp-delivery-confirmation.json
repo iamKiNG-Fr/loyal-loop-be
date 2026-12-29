@@ -1,0 +1,19 @@
+{
+  "friendly_name": "loyal_loop_delivery_confirmation_v1",
+  "language": "en",
+  "variables": {
+    "1": "Ada",
+    "2": "Sample Shop",
+    "3": "LL-2048",
+    "4": "The shop reported delivery."
+  },
+  "types": {
+    "twilio/quick-reply": {
+      "body": "Hi {{1}}, here’s an update from {{2}} about order {{3}}. {{4}} Only confirm after you have your parcel.",
+      "actions": [
+        { "title": "I've received it", "id": "ll_received" },
+        { "title": "View order", "id": "ll_view_order" }
+      ]
+    }
+  }
+}

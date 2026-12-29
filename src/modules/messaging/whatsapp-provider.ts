@@ -32,6 +32,7 @@ export interface WhatsAppProvider {
     phone: string,
     variables: Record<string, string>,
   ): Promise<WhatsAppSendResult>;
+  sendReceiptRequest?(phone: string, variables: Record<string, string>): Promise<WhatsAppSendResult>;
   sendDeliveryUpdate(
     phone: string,
     variables: Record<string, string>,

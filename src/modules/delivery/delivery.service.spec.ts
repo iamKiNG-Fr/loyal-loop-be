@@ -141,7 +141,7 @@ describe("DeliveryService in-transit courier details", () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it("accepts shop delivery without requiring a tracking code or link", async () => {
+  it.each([undefined, false, true])("offers shop handoff code only by choice (%s)", async (offerHandoffCode) => {
     const updated = {
       ...delivery,
       courierName: "Tobi",
@@ -172,6 +172,7 @@ describe("DeliveryService in-transit courier details", () => {
         courierPhone: "+2348012345678",
         courierService: "Shop delivery",
         status: "IN_TRANSIT",
+        offerHandoffCode,
       }),
     ).resolves.toEqual(updated);
     expect(tx.delivery.update).toHaveBeenCalledWith(expect.objectContaining({
@@ -180,6 +181,7 @@ describe("DeliveryService in-transit courier details", () => {
         courierPhone: "+2348012345678",
         courierService: "Shop delivery",
         status: "IN_TRANSIT",
+        handoffCodeIssuedAt: offerHandoffCode ? expect.any(Date) : undefined,
         trackingCode: undefined,
         trackingUrl: undefined,
       }),

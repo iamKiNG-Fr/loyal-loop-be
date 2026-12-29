@@ -149,6 +149,12 @@ export class AttentionSchedulerService {
       const message = error instanceof Error ? error.message : "unknown error";
       this.logger.warn(`Product launch reminders failed: ${message}`);
     }
+    try {
+      await this.messaging.processReceiptReminders(now);
+    } catch {
+      result.failures += 1;
+      this.logger.warn("Delivery receipt reminder run failed");
+    }
     return result;
   }
 

@@ -22,7 +22,15 @@ describe("private handoff confirmation", () => {
     expect(prisma.delivery.findFirst.mock.calls[0][0].where).toMatchObject({businessId:"shop-1",id:"delivery-1"});
     expect(update.mock.calls[0][0].where).toEqual({id:"delivery-1",status:"READY_FOR_PICKUP",sale:{paymentStatus:'PAID'}});
   });
-  it.each([["CONFIRMED","CUSTOMER_PICKUP"],["IN_TRANSIT","SHOP_DELIVERY"],["READY_FOR_PICKUP","CUSTOMER_RIDER"]])("refuses replay or early confirmation in %s / %s", async (status,method) => {
+  it("requires the customer's code and payment to complete a shop delivery in transit", async () => {
+    const {service,update} = fixture("IN_TRANSIT","SHOP_DELIVERY");
+    await expect(service.confirmHandoff(auth,"delivery-1",{code:"invalid"})).rejects.toThrow();
+    expect(update).not.toHaveBeenCalled();
+    await expect(fixture("IN_TRANSIT","SHOP_DELIVERY",50).service.confirmHandoff(auth,"delivery-1",{code})).rejects.toThrow();
+    await service.confirmHandoff(auth,"delivery-1",{code});
+    expect(update.mock.calls[0][0].data).toMatchObject({status:"CONFIRMED",deliveredAt:expect.any(Date)});
+  });
+  it.each([["CONFIRMED","CUSTOMER_PICKUP"],["READY_FOR_PICKUP","SHOP_DELIVERY"],["READY_FOR_PICKUP","CUSTOMER_RIDER"]])("refuses replay or early confirmation in %s / %s", async (status,method) => {
     const {service,update}=fixture(status,method);
     await expect(service.confirmHandoff(auth,"delivery-1",{code})).rejects.toThrow(/not expected/);
     expect(update).not.toHaveBeenCalled();
@@ -36,6 +44,11 @@ describe("private handoff confirmation", () => {
     const { service, update } = fixture('READY_FOR_PICKUP', 'CUSTOMER_PICKUP', amount);
     await expect(service.confirmHandoff(auth, 'delivery-1', { code })).rejects.toThrow(/remaining payment/);
     expect(update).not.toHaveBeenCalled();
+  });
+  it("allows the customer to confirm a paid parcel directly from transit", async () => {
+    const { service, update } = fixture("IN_TRANSIT", "SHOP_DELIVERY");
+    await service.confirm("account-1", "customer-token");
+    expect(update.mock.calls[0][0].data).toMatchObject({status:"CONFIRMED", deliveredAt:expect.any(Date)});
   });
   it.each(['SHOP_DELIVERY', 'CUSTOMER_RIDER'])('requires the balance before customer confirmation for %s', async method => {
     const { service, update } = fixture(method === 'SHOP_DELIVERY' ? 'DELIVERED' : 'IN_TRANSIT', method, 50);
