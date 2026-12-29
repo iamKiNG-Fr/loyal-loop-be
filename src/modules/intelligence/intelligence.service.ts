@@ -206,7 +206,13 @@ export class IntelligenceService implements IntelligenceProvider {
     evidence: CustomerEvidenceItem[];
   }): Promise<CustomerInsight> {
     const startedAt = Date.now();
-    const evidence = input.evidence.slice(0, 80);
+    // Keep recent events from each category instead of filling the brief with repeat activity.
+    const counts = new Map<string, number>();
+    const evidence = input.evidence.slice(0, 80).filter(item => {
+      const count = counts.get(item.kind) ?? 0;
+      counts.set(item.kind, count + 1);
+      return count < (item.kind === "activity" ? 4 : 8);
+    });
     const fallback = fallbackCustomerSummary(input.customerName, evidence);
     if (!this.client || !this.model || evidence.length === 0) {
       void this.telemetry("GEMINI_CUSTOMER_FALLBACK", Date.now() - startedAt, { reason: evidence.length ? "disabled" : "no-evidence" });
@@ -230,23 +236,35 @@ export class IntelligenceService implements IntelligenceProvider {
                 businessName: input.businessName.slice(0, 120),
                 customerLabels: (input.customerLabels ?? []).slice(0, 12),
                 customerName: input.customerName.slice(0, 100),
-                evidence,
+                evidence: evidence.map((item, index) => ({...item, id: String(index + 1), title: item.title.slice(0, 240)})),
               }),
           ],
           config: {
             responseMimeType: "application/json",
             responseJsonSchema: SUMMARY_SCHEMA,
             temperature: 0,
+            abortSignal: AbortSignal.timeout(this.customerTimeoutMs),
+            ...(this.model === "gemini-3.5-flash" ? {
+              maxOutputTokens: 600,
+              httpOptions: { extraBody: { generationConfig: { thinkingConfig: { thinkingLevel: "minimal" } } } },
+            } : {}),
           },
         }),
         this.customerTimeoutMs,
       );
       const parsed = parseJson(response.text);
+      if (isRecord(parsed) && Array.isArray(parsed.evidenceIds)) {
+        parsed.evidenceIds = parsed.evidenceIds.map(id => typeof id === "string" && /^[1-9]\d*$/.test(id) ? evidence[Number(id)-1]?.id : undefined);
+      }
       const validated = validateCustomerSummary(parsed, evidence);
       void this.telemetry(validated ? "GEMINI_CUSTOMER_SUCCESS" : "GEMINI_CUSTOMER_INVALID", Date.now() - startedAt, usageMetadata(response));
       return validated ? { ...validated, source: "ai" } : fallback;
-    } catch {
-      void this.telemetry("GEMINI_CUSTOMER_FAILURE", Date.now() - startedAt);
+    } catch (error) {
+      const elapsed = Date.now() - startedAt;
+      const status = error && typeof error === "object" && "status" in error ? Number(error.status) : 0;
+      void this.telemetry("GEMINI_CUSTOMER_FAILURE", elapsed, {
+        reason: elapsed >= this.customerTimeoutMs - 50 ? "timeout" : status ? "http_" + status : "provider",
+      });
       return fallback;
     }
   }

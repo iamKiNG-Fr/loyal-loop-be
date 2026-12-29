@@ -233,6 +233,48 @@ describe("Commerce journey WhatsApp payloads", () => {
 });
 
 describe("WhatsApp inbound replies", () => {
+  it("binds one plain note to the tapped seller prompt and lets Skip cancel it", async () => {
+    let session: any = null;
+    const phone = "+2348012345678";
+    const store = {
+      upsert: vi.fn(async ({create}) => {
+        if (create.eventType === "pending_customer_note") session = {id:"session",...create};
+        return {id:"event", processedAt:null};
+      }),
+      findUnique: vi.fn(async ()=>session),
+      deleteMany: vi.fn(async ()=>{const count=session?1:0;session=null;return {count}}),
+      updateMany: vi.fn().mockResolvedValue({count:1}),
+    };
+    const create = vi.fn();
+    const prisma: any = {messagingWebhookEvent:store,messagingSuppression:{findUnique:async()=>null},
+      business:{findFirst:async()=>({preferences:{customerMemoryPhone:phone,customerMemoryWhatsapp:true}})},
+      messageOutbox:{findFirst:async()=>({businessId:"shop",recipientUserId:"owner",toAddress:phone,payload:{_context:{customerId:"buyer"}}})},
+      customer:{findFirst:async()=>({id:"buyer",name:"Ada"})},customerNote:{create}};
+    prisma.$transaction = async (fn: any)=>fn(prisma);
+    const sendMessage = vi.fn();
+    const svc = new MessagingService(prisma,webhookConfig() as never,{sendMessage} as never,{record:vi.fn()} as never);
+    let index=0;
+    const send = (text:string,button?:string,from=phone)=>{
+      const v={MessageSid:"SM"+index++, From:"whatsapp:"+from,Body:text,...(button?{OriginalRepliedMessageSid:"SMparent",ButtonPayload:button}:{})};
+      return svc.handleTwilioWebhook(webhookSignature(v),v);
+    };
+    await send("Add note","ll_note_add","+2348012349999");
+    expect(session).toBeNull();
+    await send("Add note","ll_note_add");
+    expect(session).toBeTruthy();
+    await send("Skip","ll_note_skip");
+    await send("not a note");
+    expect(create).not.toHaveBeenCalled();
+    await send("Add note","ll_note_add");
+    session.payload.expires="1";
+    await send("too late");
+    expect(create).not.toHaveBeenCalled();
+    await send("Add note","ll_note_add");
+    await send("Blue, size L");
+    await send("unrelated");
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith({data:{customerId:"buyer",authorId:"owner",content:"Blue, size L"}});
+  });
   it("saves a quoted customer-memory reply against the matching customer", async () => {
     const customerNoteCreate = vi.fn().mockResolvedValue({ id: "note-1" });
     const activityRecord = vi.fn().mockResolvedValue({ id: "activity-1" });
@@ -322,6 +364,7 @@ describe("WhatsApp inbound replies", () => {
     const service = new MessagingService(
       {
         messagingWebhookEvent: {
+          findUnique: vi.fn().mockResolvedValue(null),
           upsert: vi.fn().mockResolvedValue({ id: "event-2", processedAt: null }),
           updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         },
@@ -348,6 +391,7 @@ describe("WhatsApp inbound replies", () => {
     const service = new MessagingService(
       {
         messagingWebhookEvent: {
+          deleteMany: vi.fn().mockResolvedValue({count:0}),
           upsert: vi.fn().mockResolvedValue({ id: "event-3", processedAt: null }),
           updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         },

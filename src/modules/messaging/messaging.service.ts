@@ -750,6 +750,7 @@ export class MessagingService {
     try {
       if (values.From && OPT_OUT_COMMANDS.has(inboundCommand)) {
         const phoneHash = this.phoneHash(values.From);
+        await this.prisma.messagingWebhookEvent.deleteMany({where:{providerEventId:"note-session:"+phoneHash}});
         await this.prisma.messagingSuppression.upsert({
           where: { phoneHash },
           create: { phoneHash, reason: "Recipient opt-out", source: "twilio-inbound" },
@@ -819,10 +820,25 @@ export class MessagingService {
   }
 
   private async captureCustomerMemoryReply(values: WebhookValues) {
-    const originalMessageSid = values.OriginalRepliedMessageSid?.trim();
+    const parent = values.OriginalRepliedMessageSid?.trim();
     const from = values.From?.trim();
-    const content = values.Body?.trim();
-    if (!originalMessageSid || !from || !content) return;
+    const content = values.Body?.trim() || "";
+    const button = values.ButtonPayload;
+    if (!from || (!content && !button) || values.MessageStatus || (button && !["ll_note_add","ll_note_skip"].includes(button))) return;
+    if (button && !parent) return;
+    if (!button && parent && content.toLowerCase() === "add note") return;
+    const key = "note-session:" + this.phoneHash(from);
+    const store = this.prisma.messagingWebhookEvent;
+    const session = !parent ? await store.findUnique({ where: { providerEventId: key } }) : null;
+    const pending = messageContext({ _context: session?.payload });
+    if (!parent && (!session || !pending?.parent || !pending.expires || values.NumMedia && values.NumMedia !== "0")) return;
+    if (session && pending && Number(pending.expires) <= Date.now()) {
+      await store.deleteMany({where:{id:session.id, payload:{equals:pending}}});
+      await this.sendInboundAcknowledgement(from, "Note expired. Tap Add note again before sending your text.");
+      return;
+    }
+    const originalMessageSid = parent || pending?.parent;
+    if (!originalMessageSid) return;
 
     const prompt = await this.prisma.messageOutbox.findFirst({
       where: {
@@ -857,7 +873,33 @@ export class MessagingService {
     });
     if (!customer) return;
 
-    if (content.toUpperCase() === "SKIP") {
+    if (button || session) {
+      const shop = await this.prisma.business.findFirst({
+        where: { id: businessId, ownerId: recipientUserId },
+        select: { preferences: {select: {customerMemoryWhatsapp:true, customerMemoryPhone:true}} },
+      });
+      const phone = shop?.preferences?.customerMemoryPhone;
+      if (!shop?.preferences?.customerMemoryWhatsapp || !phone || this.phoneHash(phone) !== this.phoneHash(from) ||
+          await this.prisma.messagingSuppression.findUnique({where:{phoneHash:this.phoneHash(from)}})) return;
+    }
+    if (button === "ll_note_add") {
+      const payload = {parent: originalMessageSid, expires: String(Date.now()+300000), key:values.MessageSid || values.SmsSid || String(Date.now())};
+      const now = new Date();
+      await store.upsert({
+        where:{providerEventId:key},
+        create:{providerEventId:key,eventType:"pending_customer_note",payload,processedAt:now},
+        update:{payload,processedAt:now,createdAt:now},
+      });
+      try {
+        await this.whatsapp.sendMessage(from, `Type a note for ${customer.name} within 5 minutes. Your next message will be saved. Send SKIP to cancel.`);
+      } catch (error) {
+        await store.deleteMany({where:{providerEventId:key,payload:{equals:payload}}});
+        throw error;
+      }
+      return;
+    }
+    if (button === "ll_note_skip" || content.toUpperCase() === "SKIP") {
+      await store.deleteMany({where:{providerEventId:key,payload:{path:["parent"],equals:originalMessageSid}}});
       await this.sendInboundAcknowledgement(
         from,
         `Okay — no note was saved for ${customer.name}.`,
@@ -867,12 +909,17 @@ export class MessagingService {
     if (content.length > 1000) {
       await this.sendInboundAcknowledgement(
         from,
-        "That note is over 1,000 characters. Please shorten it, then reply to the original customer-note prompt again.",
+        session ? "Please shorten the note to 1,000 characters and send again." :
+          "That note is over 1,000 characters. Please shorten it, then reply to the original customer-note prompt again.",
       );
       return;
     }
 
-    await this.prisma.$transaction(async (tx) => {
+    const saved = await this.prisma.$transaction(async (tx) => {
+      if (session && pending) {
+        const claimed = await tx.messagingWebhookEvent.deleteMany({where:{id:session.id,payload:{equals:pending}}});
+        if (!claimed.count) return false;
+      }
       await tx.customerNote.create({
         data: {
           customerId: customer.id,
@@ -893,7 +940,9 @@ export class MessagingService {
         },
         tx,
       );
+      return true;
     });
+    if (saved === false) return;
     await this.sendInboundAcknowledgement(
       from,
       `Saved to ${customer.name}'s customer memory.`,

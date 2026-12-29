@@ -1,0 +1,23 @@
+{
+  "friendly_name": "loyal_loop_customer_note_v3",
+  "language": "en",
+  "variables": {
+    "1": "Ada",
+    "2": "Graphic Tee + 2 more"
+  },
+  "types": {
+    "twilio/quick-reply": {
+      "body": "✅ *Delivery confirmed*\n{{1}} · {{2}}\n\nAnything to remember for next time? Add a private note for your team or skip this order.",
+      "actions": [
+        {
+          "title": "Add note",
+          "id": "ll_note_add"
+        },
+        {
+          "title": "Skip",
+          "id": "ll_note_skip"
+        }
+      ]
+    }
+  }
+}

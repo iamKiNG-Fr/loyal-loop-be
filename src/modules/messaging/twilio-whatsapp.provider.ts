@@ -232,6 +232,12 @@ export class TwilioWhatsAppProvider
         this.customerMemoryGuideUrl(),
       );
     }
+    const buttons = "HX5a6a30ebf2c8b540cc5d176ba4cb6cc2";
+    if (variables["3"] && this.pilotRecipient(phone) && await this.registry?.approvedOrderLayout(buttons)) {
+      return this.sendProductionTemplate(phone, "customer_memory", {
+        "1": shortField(variables["2"], 36), "2": variables["3"],
+      }, buttons);
+    }
     const sid = "HX12f17512508ef74a1667de5e25ca7cb2";
     if (variables["3"] && this.pilotRecipient(phone) && await this.registry?.approvedOrderLayout(sid)) {
       return this.sendProductionTemplate(phone, "customer_memory", {

@@ -51,6 +51,7 @@ describe("TwilioWhatsAppProvider modes", () => {
     expect(vars(0)).toEqual({...compact,"5":"delivery/private"});
     expect(vars(1)).toEqual(compact);
     expect(vars(2)).toEqual({"1":"Ada","2":"Tee + 1 more"});
+    expect(requestBody(fetchMock,2).get("ContentSid")).toBe("HX5a6a30ebf2c8b540cc5d176ba4cb6cc2");
     expect(vars(3)).toEqual({"1":"Owner","2":"Ada"});
     expect(vars(5)).toEqual(vars(3));
     expect(vars(4)["1"]).toBe("Ada");
