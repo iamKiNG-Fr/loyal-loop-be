@@ -305,6 +305,8 @@ export class MessagingService {
       "2": delivery.business.name,
       "3": delivery.sale.sourceRequest?.referenceCode ?? delivery.sale.referenceCode,
       "6": orderSummary(delivery.sale.items),
+      ...deliveryHeadline(delivery, afterPayment),
+      "9": compactItems(delivery.sale.items),
       "4": afterPayment ? "Payment received. Please confirm only once you have your items." : deliveryStatusMessage(delivery),
       "5": `${appUrl}/delivery/${generated.token}`,
     };
@@ -322,7 +324,7 @@ export class MessagingService {
       await this.enqueueUtility({
         ...common, templateKey,
         context: { ...common.context, reminder: "yes" },
-        variables: { ...variables, "4": reported
+        variables: { ...variables, "7": "Have your items arrived?", "8": reported ? "The shop marked this order as delivered." : "Your order was dispatched.", "4": reported
           ? "The shop reported delivery. Have you received your parcel?"
           : "Your parcel was dispatched. Have you received it yet?" },
         idempotencyKey: `receipt-reminder:${delivery.id}:${delivery.status}`,
@@ -357,6 +359,8 @@ export class MessagingService {
         "2": request.business.name,
         "3": request.referenceCode,
         "6": orderSummary(request.items),
+        "7": ({ SENT: "Request received", NEEDS_CHANGES: "Changes to review", ACCEPTED: "Request accepted", CONVERTED: "Order confirmed", CANCELED: "Request canceled" })[request.status],
+        "9": compactItems(request.items),
         "4": orderRequestMessage(request.status, request.cancellationReason),
         "5": `${appUrl}/request/${token}`,
       },
@@ -392,6 +396,9 @@ export class MessagingService {
         "2": request.business.name,
         "3": request.referenceCode,
         "6": orderSummary(request.items),
+        "7": "Transfer needs review",
+        "8": asSentence(rejectionReason) + " Please check your proof of payment.",
+        "9": compactItems(request.items),
         "4": `${asSentence(`The shop couldn’t verify your transfer: ${rejectionReason}`)} Open your order to check the details and submit corrected proof.`,
         "5": `${appUrl}/request/${generated.token}`,
       },
@@ -495,6 +502,7 @@ export class MessagingService {
         businessId: true,
         customerId: true,
         customer: { select: { name: true } },
+        sale: { select: { items: orderItems } },
         business: {
           select: {
             ownerId: true,
@@ -522,6 +530,7 @@ export class MessagingService {
       variables: {
         "1": delivery.business.owner.name.trim().split(/\s+/)[0] || "there",
         "2": delivery.customer.name,
+        "3": compactItems(delivery.sale?.items),
       },
       context: {
         customerId: delivery.customerId,
@@ -1077,6 +1086,38 @@ const orderItems = {
 };
 
 type OrderLine = { name: string; variantName?: string | null; quantity: number };
+export function compactItems(items: OrderLine[] = []) {
+  if (!items.length) return "";
+  const [first, ...rest] = items;
+  const title = orderSummary([{ ...first, quantity: 1, variantName: rest.length ? null : first.variantName }]);
+  const chars = Array.from(title);
+  const name = chars.length > 28 ? chars.slice(0, 27).join("").trimEnd() + "…" : title;
+  const more = rest.reduce((count, row) => count + row.quantity, 0);
+  return (first.quantity > 1 ? first.quantity + " × " : "") + name + (more ? " + " + more + " more" : "");
+}
+
+function deliveryHeadline(d: Parameters<typeof deliveryStatusMessage>[0], settled: boolean) {
+  const paid = d.sale?.paymentStatus === "PAID";
+  const transit = d.status === "IN_TRANSIT";
+  const self = d.journeyMethod === "CUSTOMER_RIDER";
+  const rider = [d.courierName, d.courierPhone].filter(Boolean).join(" · ");
+  const ready = d.journeyMethod === "SHOP_DELIVERY" ? "Ready for dispatch" : self ? "Ready for your rider" : "Ready for pickup";
+  const stages: Record<string, [string, string]> = {
+    PREPARING: ["Preparing your order", "We’ll let you know when it’s ready."],
+    READY_FOR_PICKUP: [ready, d.journeyMethod === "SHOP_DELIVERY" ? "We’ll share the rider details when your order leaves." : self ? "Add your rider’s details to arrange collection." : "Check the collection address before leaving."],
+    IN_TRANSIT: [self ? "Handed to your rider" : "In transit", [d.courierService, rider].filter(Boolean).join(" · ") || "Your parcel has left the shop."],
+    DELIVERED: ["Shop reported delivery", paid ? "Has your order arrived?" : "You can confirm receipt once payment is recorded."],
+    CONFIRMED: ["Receipt confirmed", "Thanks for confirming your delivery."],
+    AWAITING_PAYMENT: ["Awaiting payment", "Check the transfer details or upload your proof of payment."],
+    ISSUE: ["Delivery issue", "Open your order to see what happened."],
+    CANCELED: ["Order canceled", "Your payment history is available on the order page."],
+  };
+  const [title, detail] = stages[d.status] || ["Order update", deliveryStatusMessage(d)];
+  if (settled) return { "7": "Payment received", "8": transit ? "Your order is in transit." : "The shop reported delivery." };
+  const extra = transit && !paid ? " You can confirm receipt after payment." : transit && d.handoffCodeIssuedAt ? " Keep your code private until handoff." : "";
+  return { "7": title, "8": detail + extra };
+}
+
 export function orderSummary(items: OrderLine[] = []) {
   const clean = (s: string) => s.replace(/[\x00-\x1f\x7f*_~\x60{}]+/g, " ").replace(/\s+/g, " ").trim();
   const labels = items.slice(0, 2).map(item => {

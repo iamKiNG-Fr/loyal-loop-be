@@ -1,5 +1,9 @@
 # WhatsApp copy refresh — Batch 75
 
+## Status-first pilot
+
+The v4 order and confirmation templates use the headline, shop with a single product and remaining quantity, supporting detail and order reference. Only the URL template receives the private path in slot 5. The v2 note prompt uses the customer and compact product label, retaining the existing guide, quote-reply and SKIP flow. The pilot checks each template for approved Utility status separately. Unapproved layouts and old outbox records fall back to the prior approved routes.
+
 ## Product-aware order updates
 
 Review the v2 drafts in `whatsapp-order-journey-update-v2.json` and `whatsapp-delivery-confirmation-v2.json` as Utility templates. Keep receipt media unchanged. Slot 1 is the shop, 2 is the item summary, 3 is the status and 4 is the reference. Only the URL template receives slot 5. The outbox keeps the private journey URL in slot 5 for matching inbound replies and the item summary in slot 6 for internal use.

@@ -95,14 +95,25 @@ export class TwilioWhatsAppProvider
     return this.mode() === "production" && Boolean(await this.registry?.receiptConfirmationSid());
   }
 
-  // Slot 6 is internal only. Existing Content templates still expect the customer's name in slot 1.
-  private async orderFields(phone: string, variables: Record<string, string>, receipt = false) {
-    const { "6": summary, ...fields } = variables;
+  private pilotRecipient(phone: string) {
     const pilot = this.config.get<string>("TWILIO_ORDER_V2_TEST_PHONE");
     const token = this.config.get<string>("TWILIO_AUTH_TOKEN");
     // Restrict the first rollout to the nominated test recipient without storing their phone in source.
-    const eligible = pilot !== undefined ? normalizeE164(phone) === pilot : token &&
+    return pilot !== undefined ? normalizeE164(phone) === pilot : token &&
       createHmac("sha256", token).update("order-v2:" + normalizeE164(phone)).digest("hex") === "7cdbda623f048548c8ea4c08dc82f0a7e7703c8dcf5c432ccd94941b2d983918";
+  }
+
+  private async orderFields(phone: string, variables: Record<string, string>, receipt = false) {
+    const { "6": summary, "7": headline, "8": detail, "9": items, ...fields } = variables;
+    const eligible = this.pilotRecipient(phone);
+    const layout = receipt ? "HX226369eb07c49cf46617619c3f7dc47f" : "HX610cfd8b6931692dad1ff71e817c9a25";
+    if (eligible && headline && items && await this.registry?.approvedOrderLayout(layout)) {
+      fields["1"] = headline;
+      fields["2"] = shortField(variables["2"], 36) + " · " + items;
+      fields["3"] = shortField(detail || variables["4"], 150);
+      fields["4"] = variables["3"];
+      return { fields, sid: layout };
+    }
     const sid = receipt
       ? this.config.get<string>("TWILIO_RECEIPT_CONFIRMATION_V2_SID", "HX1f4043c02d413226d5c349f2c12007c9")
       : this.config.get<string>("TWILIO_ORDER_UPDATE_V2_SID", "HX3e2403ce024d34f56b39d343a312702b");
@@ -208,7 +219,7 @@ export class TwilioWhatsAppProvider
     return this.sendProductionTemplate(phone, "owner_digest", variables);
   }
 
-  sendCustomerMemoryPrompt(phone: string, variables: Record<string, string>) {
+  async sendCustomerMemoryPrompt(phone: string, variables: Record<string, string>) {
     if (this.mode() === "sandbox") {
       return this.sendSandboxMessage(
         phone,
@@ -221,7 +232,13 @@ export class TwilioWhatsAppProvider
         this.customerMemoryGuideUrl(),
       );
     }
-    return this.sendProductionTemplate(phone, "customer_memory", variables);
+    const sid = "HX12f17512508ef74a1667de5e25ca7cb2";
+    if (variables["3"] && this.pilotRecipient(phone) && await this.registry?.approvedOrderLayout(sid)) {
+      return this.sendProductionTemplate(phone, "customer_memory", {
+        "1": shortField(variables["2"], 36), "2": variables["3"],
+      }, sid);
+    }
+    return this.sendProductionTemplate(phone, "customer_memory", { "1": variables["1"], "2": variables["2"] });
   }
 
   async sendOtp(phone: string): Promise<WhatsAppOtpStartResult> {
@@ -715,6 +732,11 @@ export class TwilioWhatsAppProvider
     }
     return response.sid;
   }
+}
+
+function shortField(value: string, limit: number) {
+  const text = Array.from(value.replace(/[\x00-\x1f\x7f*_~\x60{}]+/g, " ").replace(/\s+/g, " ").trim());
+  return text.length > limit ? text.slice(0, limit - 1).join("").trimEnd() + "…" : text.join("");
 }
 
 export function normalizeE164(value: string) {

@@ -1,0 +1,16 @@
+{
+  "friendly_name": "loyal_loop_customer_note_v2",
+  "language": "en",
+  "variables": {
+    "1": "Ada",
+    "2": "Graphic Tee + 3 more"
+  },
+  "types": {
+    "twilio/media": {
+      "body": "✅ *Delivery confirmed*\n{{1}} · {{2}}\n\n*Add a customer note*\nSwipe right on this message and reply with a preference for next time, like “prefers a relaxed fit”.\n\nReply SKIP to leave this blank.",
+      "media": [
+        "https://www.useloyalloop.com/generated/customer-memory-reply-guide-v1.png"
+      ]
+    }
+  }
+}

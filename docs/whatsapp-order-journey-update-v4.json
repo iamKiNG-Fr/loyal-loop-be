@@ -1,0 +1,23 @@
+{
+  "friendly_name": "loyal_loop_order_journey_update_v4",
+  "language": "en",
+  "variables": {
+    "1": "Ready for dispatch",
+    "2": "Luna Studio · Graphic Tee + 3 more",
+    "3": "We’ll share the rider details when your order leaves.",
+    "4": "REQ-2048",
+    "5": "delivery/sample"
+  },
+  "types": {
+    "twilio/call-to-action": {
+      "body": "📦 *Order status: {{1}}*\nFrom {{2}}\n\n{{3}}\n\n_Order reference: {{4}}_\nTap View order for details or to contact the shop.",
+      "actions": [
+        {
+          "type": "URL",
+          "title": "View order",
+          "url": "https://www.useloyalloop.com/{{5}}"
+        }
+      ]
+    }
+  }
+}

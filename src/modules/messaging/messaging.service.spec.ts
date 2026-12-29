@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { MessagingService, orderSummary, normalizePhone, verifyTwilioSignature } from "./messaging.service";
+import { MessagingService, compactItems, orderSummary, normalizePhone, verifyTwilioSignature } from "./messaging.service";
 
 describe("Twilio webhook security", () => {
   it("validates the exact callback URL plus sorted form values", () => {
@@ -93,6 +93,13 @@ describe("WhatsApp consent", () => {
 });
 
 describe("Commerce journey WhatsApp payloads", () => {
+  it("keeps large orders to one product and the remaining unit count", () => {
+    expect(compactItems([{name:"Tee",quantity:2,variantName:"Blue"}, {name:"Hat",quantity:3}, {name:"Bag",quantity:1}])).toBe("2 × Tee + 4 more");
+    expect(compactItems([{name:"Tee",quantity:1,variantName:"Blue"}])).toBe("Tee · Blue");
+    expect(compactItems([{name:"A".repeat(80),quantity:1}])).toHaveLength(28);
+    expect(compactItems([])).toBe("");
+  });
+
   it("identifies a mixed order without leaking formatting or unbounded names", () => {
     expect(orderSummary([{name:"*Tee*\n",variantName:"Black",quantity:2},{name:"Cap",quantity:1},{name:"Bag",quantity:3}])).toBe("2 × Tee · Black, Cap + 3 more");
     expect(orderSummary([{name:"X".repeat(120),quantity:1}])).toHaveLength(43);
@@ -176,6 +183,8 @@ describe("Commerce journey WhatsApp payloads", () => {
     const create = outboxUpsert.mock.calls[0]?.[0]?.create;
     expect(create.payload["3"]).toBe("REQ-ORIGINAL");
     expect(create.payload["6"]).toBe("2 × Tee");
+    expect(create.payload["7"]).toBe("In transit");
+    expect(create.payload["9"]).toBe("2 × Tee");
     expect(create.payload["4"]).toBe(
       "In transit with Shop delivery. Rider: Tobi, +2348012345678. Confirm receipt only after your parcel reaches you.",
     );
@@ -463,6 +472,7 @@ describe("WhatsApp delivery receipts", () => {
     expect(sent[1].templateKey).toBe("receipt_confirmation");
     expect(sent[1].idempotencyKey).not.toBe(sent[0].idempotencyKey);
     expect(sent[1].payload["4"]).toContain("Payment received");
+    expect(sent[1].payload["7"]).toBe("Payment received");
     await service.enqueueDelivery(auth,"parcel");
     expect(upsert.mock.calls[3][0].create.idempotencyKey).toBe(sent[1].idempotencyKey);
     findFirst.mockResolvedValueOnce(null);

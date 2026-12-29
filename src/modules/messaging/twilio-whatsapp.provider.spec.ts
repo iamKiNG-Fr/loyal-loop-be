@@ -27,6 +27,37 @@ describe("TwilioWhatsAppProvider modes", () => {
     expect(vars(2)["6"]).toBeUndefined();
   });
 
+  it("routes concise updates and note prompts only to the approved pilot", async () => {
+    const pilot = "+2348012345678";
+    const other = "+2348012345679";
+    const values = { ...productionValues(), TWILIO_ORDER_V2_TEST_PHONE: pilot };
+    const fetchMock = successfulMessageFetch();
+    vi.stubGlobal("fetch",fetchMock);
+    let approved = true;
+    const registry = { approvedOrderLayout: async () => approved, active: async () => null };
+    const p = new TwilioWhatsAppProvider(config(values), registry as unknown as TemplateRegistry);
+    const fields = {"1":"Ada","2":"Shop","3":"REQ-123","4":"In transit.","5":"https://www.useloyalloop.com/delivery/private","6":"Tee, Cap","7":"In transit","8":"Rider: Tobi","9":"Tee + 1 more"};
+    const note = {"1":"Owner","2":"Ada","3":"Tee + 1 more"};
+    await p.sendDeliveryUpdate(pilot,fields);
+    await p.sendReceiptRequest(pilot,fields);
+    await p.sendCustomerMemoryPrompt(pilot,note);
+    await p.sendCustomerMemoryPrompt(other,note);
+    await p.sendOrderUpdate(other,fields);
+    approved = false;
+    await p.sendCustomerMemoryPrompt(pilot,note);
+    await p.sendDeliveryUpdate(pilot,fields);
+    const vars = (i:number) => JSON.parse(requestBody(fetchMock,i).get("ContentVariables")!);
+    const compact = {"1":"In transit","2":"Shop · Tee + 1 more","3":"Rider: Tobi","4":"REQ-123"};
+    expect(vars(0)).toEqual({...compact,"5":"delivery/private"});
+    expect(vars(1)).toEqual(compact);
+    expect(vars(2)).toEqual({"1":"Ada","2":"Tee + 1 more"});
+    expect(vars(3)).toEqual({"1":"Owner","2":"Ada"});
+    expect(vars(5)).toEqual(vars(3));
+    expect(vars(4)["1"]).toBe("Ada");
+    expect(Object.keys(vars(4))).toHaveLength(5);
+    expect(vars(6)).toEqual(vars(4));
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });

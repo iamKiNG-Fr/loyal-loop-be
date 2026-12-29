@@ -1,0 +1,25 @@
+{
+  "friendly_name": "loyal_loop_delivery_confirmation_v4",
+  "language": "en",
+  "variables": {
+    "1": "In transit",
+    "2": "Luna Studio · Graphic Tee + 3 more",
+    "3": "Rider: Tobi · Demo Dispatch.",
+    "4": "REQ-2048"
+  },
+  "types": {
+    "twilio/quick-reply": {
+      "body": "📦 *Order status: {{1}}*\nFrom {{2}}\n\n{{3}}\n\n_Order reference: {{4}}_\nPlease confirm only after you receive your items.",
+      "actions": [
+        {
+          "title": "I've received it",
+          "id": "ll_received"
+        },
+        {
+          "title": "View order",
+          "id": "ll_view_order"
+        }
+      ]
+    }
+  }
+}
