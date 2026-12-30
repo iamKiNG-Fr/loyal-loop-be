@@ -268,7 +268,7 @@ export class TrustService {
     };
   }
 
-  private async activityRollup(businessId: string): Promise<ActivityRollup> {
+  async activityRollup(businessId: string): Promise<ActivityRollup> {
     const careTypes = Prisma.join(CARE_ACTIVITY_TYPES.map((type) => Prisma.sql`${type}`));
     const rows = await this.prisma.$queryRaw<Array<{
       activeDays: number;
@@ -381,7 +381,7 @@ function previousDay(value: Date) {
   return new Date(value.getTime() - 24 * 60 * 60 * 1000);
 }
 
-function businessDay(date: Date, timezone: string) {
+export function businessDay(date: Date, timezone: string) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,
     year: "numeric",
